@@ -1,0 +1,88 @@
+# MQTT
+
+## Verbindung und Themenpräfix
+
+Broker, Port, Benutzername, Passwort, Client-ID und Themenpräfix stehen in der lokalen `src/secrets.h`. Diese Datei wird nicht veröffentlicht. Test- und Produktionsgerät benötigen passende, getrennte Konfigurationen.
+
+Im Folgenden bezeichnet **P** das konfigurierte Präfix einschließlich abschließendem Schrägstrich. Im produktiven Aufbau wird `/SmartHome/Keller/Heizung/` verwendet. Groß-/Kleinschreibung und der führende Schrägstrich gehören zum Thema.
+
+## Empfangene Nachrichten
+
+| Thema | Format | Zweck |
+|---|---|---|
+| `Pset` | Einfacher Text | Steuerbefehl |
+| `PkachelofenTemp` | Zahl mit Dezimalpunkt, etwa `65.4` | Externe Kachelofentemperatur |
+| `Pgaszaehler` | Fortlaufender Gesamtzählerstand in m³, etwa `685.300` | Gaszähler |
+
+Für Steuerbefehle: Raw/Text, QoS 1 und Retain aus. Keine Anführungszeichen, zusätzlichen Leerzeichen oder Zeilenumbrüche hinzufügen.
+
+### Regelungsarten
+
+Alle drei Befehle werden auf `Pset` gesendet:
+
+| Nachricht | Gewählter Modus | Bestätigung im JSON-Feld `answer` |
+|---|---|---|
+| `tin` | Manuell Raumtemperatur | `h_tin` |
+| `tau` | Manuell Außentemperatur | `h_tau` |
+| `tauto` | Automatik | `h_tauto` |
+
+### Betriebsarten
+
+| Nachricht auf `Pset` | Wirkung | Antwort |
+|---|---|---|
+| `setwinter` | Automatikbetrieb | `h_winter` |
+| `setboiler` | Nur Boiler | `h_boiler` |
+| `setheizung` | Nur Heizung | `h_heizung` |
+| `setoff` | Aus | `h_aus` |
+
+### Weitere bestehende Befehle
+
+Der Code enthält außerdem `up`, `down`, `save`, `normal`, `party`, `seton`, `ntpupdate` und numerische Einstellbefehle. Die Namen sind teilweise historisch: **`save` speichert nicht die Einstellungen, sondern senkt beide Wunschtemperaturen um 2 °C.** `up` erhöht beide um 0,2 °C; `down` senkt den Tagwert um 0,2 und den Nachtwert um 0,1 °C. `party` erhöht beide um 2 °C, `normal` lädt die gespeicherten Werte. Für normale Einstellungen ist das Webformular mit geprüfter Speicherbestätigung vorzuziehen.
+
+## JSON-Status
+
+Der Status wird ungefähr alle zehn Sekunden auf **`PJDATA`** veröffentlicht, sofern die MQTT-Verbindung besteht. Der Versand verwendet QoS 1 und Retain. Retain bedeutet, dass ein neu verbundener Empfänger zunächst auch einen älteren gespeicherten Status erhalten kann.
+
+| Feld | Bedeutung |
+|---|---|
+| `S0Kessel`, `S1Vorlauf`, `S2Aussen`, `S3Kueche`, `S4Boiler` | Temperaturvariablen der fünf Fühler |
+| `T0Room`, `T1Boiler`, `T2Vorlauf` | Aktiver Raum-, Boiler- bzw. Vorlaufsollwert |
+| `Day`, `Night` | Tag- und Nachtbeginn |
+| `BrennerRelais`, `HeizungsRelais`, `BoilerRelais` | Ausgangszustände als Text `"0"` oder `"1"` |
+| `MischerAufRelais`, `MischerZuRelais` | Mischer-Ausgangszustände als Text `"0"` oder `"1"` |
+| `atRegelung` | Gewählter Regelungsmodus als Zahl: 0 manuell Raum, 1 manuell Außen, 2 Automatik |
+| `betriebsart` | Bestehende Betriebsartkennung |
+| `answer` | Letzte noch nicht ausgegebene Befehlsantwort; sonst `---` |
+| `U0Uptime`, `B0Brenner`, `Uhrzeit` | Laufzeit, Brenner-Laufzeitzähler und Zeitangabe |
+| `WlanRetry`, `WlanRSSI` | WLAN-Diagnose |
+| `tvmax`, `taumin`, `n`, `PumpenNachlauf` | Weitere Regelungswerte |
+
+Seit der jüngsten Ergänzung beschreibt `atRegelung` den **gewählten Modus**. Bei Automatik steht dort immer 2; daraus lässt sich die gerade wirksame Raum-/Außenregelung nicht direkt ablesen. Das zusätzliche Textfeld `regelungsModus` wird nicht gesendet.
+
+Die JSON-Temperaturvariablen enthalten keine eigene Gültigkeitskennzeichnung. Für die Bewertung eines Sensorfehlers müssen die separaten Sensorthemen berücksichtigt werden; ein Zahlenwert in JSON allein bestätigt keinen gesunden Fühler.
+
+### Befehlsbestätigung
+
+Die Antwort erscheint in der nächsten JSON-Statusmeldung und kann daher ungefähr einen Sendezyklus später kommen. Der aktive Code veröffentlicht sie **nicht auf einem eigenen `Panswer`-Thema**. Das Antwortfeld ist ein einzelner Puffer: Bei mehreren Befehlen vor dem nächsten Versand kann eine spätere Antwort eine frühere überschreiben. Es ist keine Bestätigung jeder einzelnen Anfrage.
+
+## Separate Sensormeldungen
+
+| Thema | Inhalt |
+|---|---|
+| `Psensorstatus/kessel` | Temperatur mit einer Nachkommastelle oder `SENSORFEHLER` |
+| `Psensorstatus/vorlauf` | Wie oben |
+| `Psensorstatus/aussen` | Wie oben |
+| `Psensorstatus/raum` | Wie oben |
+| `Psensorstatus/boiler` | Wie oben |
+| `Pbrennersperre` | Klartext zur Kesselsensor-Sperre |
+| `Psensordiagnose/boiler` | Boiler-Lesestatus bzw. Fehlergrund |
+
+Diese Themen verwenden QoS 1 und Retain. Sie werden bei Änderungen und nach einer erneuten Verbindung veröffentlicht; Sendeversuche werden auf höchstens einmal pro Sekunde begrenzt.
+
+## Gasverbrauch
+
+Der Tagesverbrauch ist die Differenz zwischen aktuellem Gesamtstand und Tagesbasis. Die Basis wird gespeichert. Falls um Mitternacht keine Messung vorliegt, beginnt die Erfassung mit der ersten neuen, nicht als Retain empfangenen Meldung des Tages. Ein alter Retain-Wert setzt keine neue Tagesbasis. Rückläufige Zählerstände werden verworfen. Die Webseite zeigt drei Nachkommastellen; es handelt sich um m³, nicht um kWh.
+
+## Empfangsgrenzen
+
+MQTT-Nachrichten werden im Callback geprüft und in eine Warteschlange übernommen. Die Hauptschleife verarbeitet sie. Aufgeteilte Nachrichten, leere Nachrichten, eingebettete Nullzeichen und Payloads ab 64 Bytes werden verworfen. Kachelofentemperaturen haben eine zusätzliche engere Längenprüfung. Eine volle Warteschlange führt zum Verwerfen neuer Nachrichten. QoS 1 kann doppelte Zustellung bedeuten; relative Befehle wie `up` sind deshalb nicht generell gegen Wiederholung abgesichert.

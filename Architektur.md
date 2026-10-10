@@ -1,0 +1,62 @@
+# Architektur
+
+## Datenfluss
+
+```text
+Sensoren / MQTT / Webeingaben
+              ↓
+       Hauptschleife
+              ↓
+  Messwertprüfung und Regelungslogik
+              ↓
+ Sensorsperren / Pumpennachlauf / Mischer
+              ↓
+      Geschaltete Ausgänge
+              ↓
+ LCD / MQTT-Status / Web-Status-Snapshot
+```
+
+Die Darstellung vereinfacht den Ablauf. Netzwerk-Callbacks und NTP-Diagnose haben eigene Ausführungskontexte. Einstellaufträge werden gezielt an die Hauptschleife übergeben, um direkte konkurrierende Änderungen zu reduzieren.
+
+## Quellcodeaufteilung
+
+`src/main.cpp` bindet Bibliotheken, öffentliche Schnittstellen und Firmwareabschnitte ein.
+
+| Eigenständiges Modul | Aufgabe |
+|---|---|
+| `src/web/page.cpp` | HTML, CSS und JavaScript |
+| `src/diagnostics/cpu_load.cpp` | Grobe CPU-Schätzung je Kern |
+| `src/ntp_diagnostics/ntp_diagnostics.cpp` | Separate NTP-Diagnose |
+
+Die Dateien unter `src/firmware/` sind `.inc`-Implementierungsabschnitte: `shared_state`, `runtime_support`, `setup`, `loop`, `web_status`, `web_handlers`, `network`, `mqtt`, `clock`, `uptime`, `sensor_reading`, `sensor_bus`, `heating`, `mixer`, `lcd_menu`, `lcd_display` und `serial_console`.
+
+Sie werden in derselben Übersetzungseinheit eingebunden und teilen weiterhin globale Variablen. Die Struktur trennt Zuständigkeiten sichtbar, ist aber noch keine vollständig unabhängige Modularchitektur. `.inc`-Dateien dürfen nicht einfach zusätzlich als `.cpp` kompiliert werden.
+
+## Webstatus und Eingaben
+
+Die Hauptschleife erzeugt ungefähr einmal pro Sekunde einen JSON-Snapshot. Der Webserver liefert dessen Kopie aus. Die Webseite fragt diesen einmal pro Sekunde ab; eine noch laufende Anfrage verhindert eine zweite gleichzeitige Anfrage.
+
+Wunschtemperaturen und Zeiten werden in der Hauptschleife gespeichert. Eine Anfragekennung ordnet die Speicherbestätigung zu. Änderungen an Regelungsart und Kachelofen-Schaltschwellen werden ebenfalls kontrolliert übergeben. Die Speicherbestätigung der Wunschtemperaturen ist nicht mit der MQTT-Befehlsantwort gleichzusetzen.
+
+## CPU-Schätzung und Laufzeit
+
+Die Laufzeit im Web basiert auf einem 64-Bit-Zeitgeber. Die CPU-Anzeige beobachtet Leerlauf je Kern und mittelt über fünf Sekunden. Sie zeigt Abschnitte ohne beobachteten Leerlauf, keine exakte CPU-Zeitmessung. Kurze Rechenarbeit innerhalb eines Abschnitts kann unterschätzt werden. Die Framework-Laufzeitstatistik ist in diesem Build nicht aktiviert.
+
+## Speicherung
+
+Temperaturen, Zeitprogramm und weitere Bestandsparameter werden in EEPROM-emulierter Speicherung abgelegt. Bei ungültigen gespeicherten Einstellungen werden vorhandene Standardwerte verwendet. Die Tagesbasis des Gaszählers verwendet Preferences. Nicht jede historische MQTT-Einstellung hat dieselbe geprüfte Speichertransaktion wie das neue Webformular.
+
+## Bibliotheken
+
+| Bibliothek | Konfiguration |
+|---|---|
+| ElegantOTA | 4.0.0, asynchroner Betrieb |
+| ESPAsyncWebServer | 3.12.1 |
+| AsyncTCP | 3.5.0 |
+| ArduinoJson | 7.4.3 |
+| OneWire | 2.3.8 |
+| AsyncMqttClient | Bereich `^0.9.0` |
+| Keypad, Ticker | In PlatformIO ohne feste Versionsangabe |
+| LCD-/I2C-Tastaturbibliotheken | Lokale Dateien mit bestehenden Hardwareanpassungen |
+
+Diese Angaben beschreiben die Projektkonfiguration, nicht eine Aussage über die aktuell neueste Veröffentlichung jeder Bibliothek. Ungebundene Versionsangaben können bei einer Neuinstallation andere Versionen ergeben.

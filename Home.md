@@ -1,1 +1,32 @@
-Welcome to the heizung wiki!
+# ESP32-Heizungssteuerung
+
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `d904b41` abgeglichen; Stand: 10. Oktober 2026.
+
+Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
+
+## Inhalt
+
+- [[Bedienung]]: Weboberfläche, Regelungsarten, Betriebsarten und Einstellungen.
+- [[MQTT]]: Themen, Nachrichtenformate, Befehle und JSON-Status.
+- [[Sensoren-und-Fehlerverhalten]]: Fühler, Validierung und Reaktion der Ausgänge.
+- [[Installation-und-Updates]]: Konfiguration, Build, OTA und lokales HTTPS.
+- [[Architektur]]: Quellcodeaufteilung, Datenübergaben und Bibliotheken.
+- [[Tests-und-Fehlersuche]]: Prüfabläufe und bekannte Grenzen.
+
+## Funktionsübersicht
+
+| Bereich | Funktion |
+|---|---|
+| Messwerte | Küche/Raum, Außen, Kessel, Vorlauf, Boiler und externe Kachelofentemperatur |
+| Regelung | Manuell nach Raumtemperatur, manuell nach Außentemperatur oder automatisch nach Kachelofenstatus |
+| Betriebsart | Automatikbetrieb, nur Boiler, nur Heizung oder Aus |
+| Bedienung | Weboberfläche und lokale LCD-/Tastaturbedienung |
+| Zeitprogramm | Tag- und Nachtbeginn mit getrennten Wunschraumtemperaturen |
+| Netzwerk | WLAN, MQTT, Netzwerkzeit und OTA-Updates |
+| Diagnose | Sensorfehler, Ausgangsstatus, Laufzeit, CPU-Schätzung und NTP-Abweichungen |
+
+## Einordnung
+
+Das Projekt ist eine individuell angepasste Steuerung. Die eingebauten Fehlerreaktionen ersetzen keine unabhängigen Temperaturbegrenzer oder eine vollständige Prüfung der Anlage. Insbesondere die Mischer-Auffahrt bei Vorlaufsensorfehler ist eine bewusst gewählte, anlagenspezifische Funktion.
+
+Funktionstests wurden am Testgerät und am aktiven Gerät durchgeführt. Eine vollständige Prüfung aller Fehlerkombinationen und ein dokumentierter Langzeittest stehen weiterhin aus. Einzelne Ausgänge werden als geschalteter Zustand angezeigt; eine Rückmeldung der realen Pumpenbewegung oder Brennerfunktion ist nicht vorhanden.
