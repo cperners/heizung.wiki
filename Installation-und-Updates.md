@@ -56,3 +56,11 @@ Die Verschlüsselung endet am Proxy; die Verbindung vom Proxy zum ESP32 bleibt H
 ## Nach dem Update
 
 Neue Oberflächenbestandteile können durch Browser-Caches verzögert erscheinen, insbesondere das Favicon. Die Webseite neu öffnen und bei Bedarf Browserdaten gezielt aktualisieren. Vorher prüfen, ob tatsächlich die richtige Firmware und die richtige Geräteadresse verwendet wurden.
+
+## Wiederkehrende OTA-Abbrüche
+
+Im Betrieb traten wiederholt `Update failed – No Error` und Verbindungsabbrüche auf, auch ohne HTTPS-Proxy. Spätere Versuche waren erfolgreich. Eine beschädigte BIN-Datei wurde dabei nicht nachgewiesen; die lokal geprüften Bilder hatten gültige Prüfsummen und interne Hashes. Die Ursache ist weiterhin offen.
+
+Ein möglicher Codepfad ist ein bereits geöffneter Update-Vorgang: Das Framework kann einen erneuten Start ohne gesetzten Fehlercode ablehnen. Das wurde als Möglichkeit gefunden, am Gerät aber noch nicht bewiesen.
+
+Die neue OTA-Diagnose ist auf der Hauptseite unter Systemdiagnose, über `/ota-status` und im MQTT-Objekt `ota` zugänglich. Sie beobachtet Start, Fortschritt und Abschluss. Nach erfolgreichem Neustart beginnt die Beobachtung neu. Kein Fortschritt nach 30 Sekunden ist eine Diagnose, keine automatische Abbruchanweisung. Weitere Uploadversuche nicht parallel starten; Fehlermeldung, Diagnose und Erreichbarkeit festhalten, bevor neu gestartet wird.

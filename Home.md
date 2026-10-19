@@ -1,12 +1,13 @@
 # ESP32-Heizungssteuerung
 
-Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `461b16e` abgeglichen; Stand: 19. Oktober 2026.
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `28cdd71` abgeglichen; Stand: 19. Oktober 2026.
 
 Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
 
 ## Inhalt
 
 - [[Bedienung]]: Weboberfläche, Regelungsarten, Betriebsarten und Einstellungen.
+- [[Urlaubsbetrieb]]: Durchgehende Raumtemperatur, Boiler aus und MQTT-Bedienung.
 - [[MQTT]]: Themen, Nachrichtenformate, Befehle und JSON-Status.
 - [[Sensoren-und-Fehlerverhalten]]: Fühler, Validierung und Reaktion der Ausgänge.
 - [[Installation-und-Updates]]: Konfiguration, Build, OTA und lokales HTTPS.
@@ -19,7 +20,7 @@ Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Tem
 |---|---|
 | Messwerte | Küche/Raum, Außen, Kessel, Vorlauf, Boiler und externe Kachelofentemperatur |
 | Regelung | Manuell nach Raumtemperatur, manuell nach Außentemperatur oder automatisch nach Kachelofenstatus |
-| Betriebsart | Automatikbetrieb, nur Boiler, nur Heizung oder Aus |
+| Betriebsart | Aus, Automatikbetrieb, nur Heizung, nur Boiler oder Urlaub |
 | Bedienung | Weboberfläche und lokale LCD-/Tastaturbedienung |
 | Zeitprogramm | Tag- und Nachtbeginn mit getrennten Wunschraumtemperaturen |
 | Netzwerk | WLAN, MQTT, Netzwerkzeit und OTA-Updates |

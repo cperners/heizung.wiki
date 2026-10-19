@@ -83,3 +83,18 @@ Gezielte Prüffälle:
 Die erste vom Betreiber gemeldete Diagnose nach etwa drei Minuten Laufzeit enthielt 133260 Bytes freien Heap, 68600 Bytes Minimum und 110580 Bytes als größten Block. Das letzte Schleifenmaximum lag bei 12,674 ms, das bisherige Maximum bei 285,588 ms mit vier Abständen über 100 ms. Das sind Ausgangswerte, kein nachgewiesener Fehler.
 
 Beim nächsten Langsamwerden Laufzeit und dieselben Diagnosewerte vergleichen. Zuvor war die Seite nach knapp sechs Tagen langsam, MQTT kam weiterhin an und die Geräte-Laufzeit lief weiter. Eine konkrete Ursache ist bislang nicht nachgewiesen; die Diagnose stellt noch keine Behebung dar.
+
+## Letzte Optimierungen: Prüfumfang und offene Gerätetests
+
+Erfolgreich durchgeführt wurden der Firmware-Build, Prüfungen der echten MQTT-Modusfunktionen bei erfolgreichem/fehlgeschlagenem Speichern und Wiederholungen, Vergleich der kompletten HTML-Ausgabe bei Puffergrößen von 1 bis 1460 Bytes, Prozentzeichen-/Leerwertfälle, OTA-Callback-/Fehlerfälle sowie JavaScript-Syntaxprüfungen.
+
+Ein lokaler Test der ArduinoJson-Speicherwiederverwendung über 10000 Zyklen zeigte nach der Aufwärmphase stabilen belegten Speicher und weniger Allokationen. Das war ein lokaler Bibliothekstest, keine 10000-Zyklen-Messung am ESP32.
+
+Nach Upload der neuesten Optimierungen noch prüfen:
+
+1. Hauptseite vollständig auf Desktop und Mobilgerät laden; Uhrzeit, Trends und Werte müssen weiter aktualisiert werden.
+2. Betriebsarten über Web und MQTT umschalten; Urlaub separat gemäß [[Urlaubsbetrieb]] prüfen.
+3. Neue Heap-Ausgangswerte nach dem Start notieren und beim nächsten Langsamwerden vergleichen.
+4. Bei einem späteren OTA-Fehler die Zeile OTA oder `/ota-status` prüfen; Diagnose wird bei Neustart zurückgesetzt.
+
+Die letzte bestätigte Auswahlreihenfolge lautet Aus, Automatikbetrieb, nur Heizung, nur Boiler, Urlaub. Der Gerätetest der neuesten Speicher-/OTA-Optimierungen und ein dokumentierter mehrtägiger Vergleich stehen noch aus.

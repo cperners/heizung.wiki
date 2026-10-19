@@ -31,7 +31,7 @@ Diese beiden Einstellungen haben unterschiedliche Aufgaben.
 - **Manuell Außentemperatur:** Außenregelung bleibt ausgewählt, unabhängig vom Kachelofenstatus.
 - **Automatik:** Bei aktivem Kachelofen wird die Außenregelung verwendet; bei inaktivem Kachelofen die Raumregelung.
 
-**Betriebsart** wählt den Betriebsumfang: Automatikbetrieb, nur Boiler, nur Heizung oder Aus. Die Auswahl wird jeweils mit **Übernehmen** bestätigt. Sensorsperren werden durch diese Auswahl nicht aufgehoben.
+**Betriebsart** wählt den Betriebsumfang: Aus, Automatikbetrieb, nur Heizung, nur Boiler oder Urlaub. Die Auswahl wird jeweils mit **Übernehmen** bestätigt. Sensorsperren werden durch diese Auswahl nicht aufgehoben.
 
 ## Wunschtemperaturen und Zeitprogramm
 
@@ -70,3 +70,13 @@ Zur Fehlersuche Werte kurz nach dem Start und beim Auftreten einer Verzögerung 
 ## LoRaWAN-Kachelofentemperatur
 
 Die Quelle liefert alle fünf Minuten. Der Timeout von 16 Minuten überbrückt zwei ausbleibende Meldungen mit etwas Zeitreserve. Danach wird der Ofen als inaktiv behandelt. Die Temperaturmeldung ist eine reine Zahl mit Dezimalpunkt. Beim geprüften Node-RED/ioBroker-Ausgang musste der Schreibtyp auf `command` (`ack=false`) stehen, damit der MQTT-Adapter sie tatsächlich veröffentlichte. Das hängt von der Adapterkonfiguration ab; ein aktualisierter ioBroker-Datenpunkt allein bestätigt keinen MQTT-Versand.
+
+## Urlaub und WLAN-Kachel
+
+Urlaub hält eine eigene einstellbare Raumtemperatur durchgehend, ohne Boilerbereitung. Die Bedienung, MQTT-Befehle und Grenzen stehen auf [[Urlaubsbetrieb]]. Die normale Tag-/Nachttemperatur bleibt separat erhalten.
+
+WLAN-Netzwerkname und Signalstärke stehen jetzt in einer gemeinsamen Kachel und werden mit dem Webstatus aktualisiert. Der unbeschriftete WLAN-Schieberegler wurde entfernt.
+
+## OTA-Status
+
+In der Systemdiagnose zeigt die Zeile OTA den zuletzt beobachteten Update-Zustand seit Neustart. Weitere Angaben liefert der lesende Geräte-Endpunkt `/ota-status`. Die Diagnose ist erst nach Installation der optimierten Firmware verfügbar und wird beim Neustart zurückgesetzt.

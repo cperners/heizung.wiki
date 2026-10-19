@@ -103,3 +103,26 @@ Das Objekt `diagnostics` wird im bestehenden Zehn-Sekunden-JSON mitgesendet:
 Die Schleifenmessung beginnt in `loop()` und umfasst nicht die komplette Setup-Dauer. Das jüngste Fenster wird beim MQTT-Versand abgelesen; nicht jedes Ein-Sekunden-Fenster wird über MQTT übertragen. Speicherwerte sind Momentaufnahmen, keine vollständige Aufzeichnung jedes kurzfristigen Engpasses.
 
 Kachelofenmeldungen werden nach mehr als **16 Minuten** ohne gültige Aktualisierung als veraltet behandelt.
+
+## Einheitliche Betriebsarten und neue Urlaubskommandos
+
+`setoff`, `seton`, `setboiler`, `setwinter`, `setheizung` und `seturlaub` verwenden dieselbe Speicherfunktion wie die Web-Betriebsarten. Vorher änderten ältere Befehle die Laufzeitwerte direkt und prüften den Speichererfolg nicht. Jetzt werden neue Werte zuerst gespeichert und erst danach aktiv. Bei Fehler bleibt der bisherige Modus erhalten, Antwort `h_save_error`. Wiederholungen eines in diesem Lauf bereits erfolgreich gespeicherten Modus vermeiden weitere Flash-Schreibvorgänge.
+
+Die Urlaubskommandos und Statusfelder sind auf [[Urlaubsbetrieb]] beschrieben. `urlaubTemp:16.5` setzt nur die Urlaubstemperatur. `urlaubAktiv` kennzeichnet den Vorrang der Urlaubs-Raumregelung gegenüber der normalen Auswahl in `atRegelung`.
+
+Die Befehlsantwort bleibt nun im Puffer, solange der MQTT-Client den Statusversand ablehnt oder der Status nicht erzeugt werden kann. Erst eine erfolgreiche Annahme zum Versand leert den Puffer. Dies ist keine Broker-Quittierung und schützt weiterhin nicht vor dem Überschreiben durch einen späteren Befehl.
+
+## OTA-Objekt
+
+Der reguläre JSON-Status enthält zusätzlich `ota`:
+
+| Feld | Bedeutung |
+|---|---|
+| `stage` | Beobachtete Phase: Start angefordert, bereit, Übertragung, Erfolgsmeldung, Fehler, bereits offen oder seit 30 Sekunden kein Fortschritt |
+| `attempts` | Vom Start-Callback beobachtete Versuche seit Neustart |
+| `bytesWritten` | Übertragene Firmwarebytes laut Fortschritts-Callback |
+| `httpContentLength` | HTTP-Multipart-Länge einschließlich Verwaltungsdaten; nicht identisch mit Dateigröße |
+| `errorCode`, `error` | Fehlercode und Fehlertext, soweit vom Update-Framework geliefert |
+| `activityAgeMs` | Alter der letzten beobachteten Callback-Aktivität |
+
+Die Diagnose greift nicht in einen Upload ein und bricht ihn nicht automatisch ab. Ein erfolgreicher Abschluss kann wegen des anschließenden Neustarts nur kurz sichtbar sein oder vor dem nächsten MQTT-Zyklus verschwinden. Das Sendeintervall bleibt ungefähr zehn Sekunden.
