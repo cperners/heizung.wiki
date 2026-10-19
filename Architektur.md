@@ -60,3 +60,11 @@ Temperaturen, Zeitprogramm und weitere Bestandsparameter werden in EEPROM-emulie
 | LCD-/I2C-Tastaturbibliotheken | Lokale Dateien mit bestehenden Hardwareanpassungen |
 
 Diese Angaben beschreiben die Projektkonfiguration, nicht eine Aussage über die aktuell neueste Veröffentlichung jeder Bibliothek. Ungebundene Versionsangaben können bei einer Neuinstallation andere Versionen ergeben.
+
+## Ergänzte Laufzeitdiagnose
+
+`src/firmware/runtime_diagnostics.inc` erfasst Speicherzustand und Schleifenabstände. Die Hauptschleife aktualisiert die Werte; Webstatus und MQTT lesen diese Diagnose. Speicherwerte werden ungefähr einmal pro Sekunde mit derselben Heap-Kategorie `MALLOC_CAP_8BIT` abgerufen.
+
+Die Mischerabschaltung in Aus ist ein nicht blockierender Zustand in `mixer.inc`, der in jeder Hauptschleife vor der normalen Mischerbehandlung aktualisiert wird. Restwärme-Wartephase und Fahrzeit sind getrennt. Die beiden Parameter stehen in `config.h`.
+
+Der Kachelofen-Timeout ist aktuell noch als 16-Minuten-Konstante in `shared_state.inc` definiert. Eine spätere Auslagerung nach `config.h` wurde vorgemerkt und ist noch nicht umgesetzt.

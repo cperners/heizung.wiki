@@ -86,3 +86,20 @@ Der Tagesverbrauch ist die Differenz zwischen aktuellem Gesamtstand und Tagesbas
 ## Empfangsgrenzen
 
 MQTT-Nachrichten werden im Callback geprüft und in eine Warteschlange übernommen. Die Hauptschleife verarbeitet sie. Aufgeteilte Nachrichten, leere Nachrichten, eingebettete Nullzeichen und Payloads ab 64 Bytes werden verworfen. Kachelofentemperaturen haben eine zusätzliche engere Längenprüfung. Eine volle Warteschlange führt zum Verwerfen neuer Nachrichten. QoS 1 kann doppelte Zustellung bedeuten; relative Befehle wie `up` sind deshalb nicht generell gegen Wiederholung abgesichert.
+
+## Laufzeitdiagnose im JSON
+
+Das Objekt `diagnostics` wird im bestehenden Zehn-Sekunden-JSON mitgesendet:
+
+| Feld | Einheit und Bedeutung |
+|---|---|
+| `heapFreeBytes` | Aktuell freier 8-Bit-Heap in Bytes |
+| `heapMinBytes` | Niedrigster freier Heap laut Heap-Verwaltung seit Start, Bytes |
+| `heapLargestBlockBytes` | Größter aktuell zusammenhängender freier Block, Bytes |
+| `loopRecentMaxMs` | Größter Schleifenstart-Abstand im zuletzt abgeschlossenen Messfenster von ungefähr einer Sekunde, ms |
+| `loopMaxMs` | Größter erfasster Schleifenstart-Abstand seit Beginn der Schleifenmessung, ms |
+| `loopOver100ms` | Anzahl erfasster Abstände über 100 ms seit Beginn der Schleifenmessung |
+
+Die Schleifenmessung beginnt in `loop()` und umfasst nicht die komplette Setup-Dauer. Das jüngste Fenster wird beim MQTT-Versand abgelesen; nicht jedes Ein-Sekunden-Fenster wird über MQTT übertragen. Speicherwerte sind Momentaufnahmen, keine vollständige Aufzeichnung jedes kurzfristigen Engpasses.
+
+Kachelofenmeldungen werden nach mehr als **16 Minuten** ohne gültige Aktualisierung als veraltet behandelt.

@@ -26,7 +26,7 @@ Bei ungültigem oder zu altem Kesselsensor wird der Brenner zentral gesperrt. Ei
 
 ## Mischer
 
-Bei einem Vorlaufsensorfehler ist die anlagenspezifisch gewünschte Reaktion:
+Außerhalb der Betriebsart Aus ist bei einem Vorlaufsensorfehler die anlagenspezifisch gewünschte Reaktion:
 
 1. Mischer einmalig für 20 Sekunden öffnen.
 2. Danach beide Stellrichtungen abschalten und weitere Bewegungen sperren.
@@ -52,3 +52,18 @@ Die Berechnung prüft Eingaben und Rechenergebnisse, vermeidet ungültige Divisi
 ## Grenzen
 
 Fehlersperren decken definierte Softwarefälle ab. Relaiskontaktfehler, falsch angeschlossene Aktoren, elektrische Störungen oder eine mechanisch blockierte Pumpe werden nicht durch eine echte Aktorrückmeldung erkannt. Für die Anlagenbewertung bleiben unabhängige Hardware-Schutzfunktionen und Prüfungen notwendig.
+
+## Vorrang der Betriebsart Aus
+
+In Aus hat die temperaturabhängige Schließlogik Vorrang vor Initialisierung, normaler Regelung und der 20-Sekunden-Sensorfehler-Auffahrt. Beide Richtungen bleiben zunächst aus. Nur ein gültiger Kesselsensor bis 30 °C erlaubt die zweiminütige Schließfahrt. Der Vorlaufsensor ist dafür keine zusätzliche Freigabebedingung.
+
+Wird der Kesselsensor ungültig oder wieder wärmer als die Grenze, stoppt die Fahrt. Nach erneuter Freigabe beginnt die volle Fahrzeit neu. Nach abgeschlossener Fahrt bleiben beide Ausgänge aus. Die Zeitüberwachung läuft in der Hauptschleife und ist keine unabhängige Hardwareabschaltung.
+
+Konfiguration in `src/config.h`:
+
+```cpp
+#define MISCHER_AUS_ZUFAHRT_MINUTEN 2UL
+#define MISCHER_AUS_KESSEL_MAX_TEMP 30.0f
+```
+
+Die 30-Grad-Grenze ist ein eigener Parameter für diese Mischerfunktion; eine Änderung verändert nicht automatisch die vorhandene Pumpen-Kesselgrenze.

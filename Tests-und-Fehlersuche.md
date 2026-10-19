@@ -64,3 +64,22 @@ Diese Rückmeldungen sind Funktionsprüfungen, keine vollständige Abnahme aller
 - Die CPU-Anzeige ist eine Schätzung, keine exakte Messung.
 
 Änderungen sollten einzeln gebaut, am Testgerät geprüft und erst dann am aktiven System verwendet werden. Beim Fehlertest am aktiven Heizsystem muss die Wirkung auf reale Ausgänge berücksichtigt werden.
+
+## Mischerabschaltung mit Restwärme
+
+Build und lokale Ablaufprüfungen waren erfolgreich. Der Betreiber hat einen ersten Gerätetest als passend gemeldet. Damit sind nicht alle Kombinationen abschließend am Gerät geprüft.
+
+Gezielte Prüffälle:
+
+1. Bei Kessel über 30 °C Aus wählen: beide Mischer-Richtungen aus, keine Schließfahrt.
+2. Bei gültigen 30 °C oder darunter: Schließfahrt beginnt und endet nach zwei Minuten.
+3. Aus weiter aktiv lassen: keine erneute Fahrt.
+4. Während der Fahrt wieder einschalten: Fahrt wird beendet; die normale Initialisierung wird wieder freigegeben.
+5. Warmer oder ungültiger Kesselsensor während der Fahrt: stoppen; nach erneuter Freigabe volle Zeit neu starten.
+6. Start in Aus: dieselbe Temperaturfreigabe beachten.
+
+## Laufzeitvergleich bei langsamem Webserver
+
+Die erste vom Betreiber gemeldete Diagnose nach etwa drei Minuten Laufzeit enthielt 133260 Bytes freien Heap, 68600 Bytes Minimum und 110580 Bytes als größten Block. Das letzte Schleifenmaximum lag bei 12,674 ms, das bisherige Maximum bei 285,588 ms mit vier Abständen über 100 ms. Das sind Ausgangswerte, kein nachgewiesener Fehler.
+
+Beim nächsten Langsamwerden Laufzeit und dieselben Diagnosewerte vergleichen. Zuvor war die Seite nach knapp sechs Tagen langsam, MQTT kam weiterhin an und die Geräte-Laufzeit lief weiter. Eine konkrete Ursache ist bislang nicht nachgewiesen; die Diagnose stellt noch keine Behebung dar.
