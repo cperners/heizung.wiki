@@ -4,9 +4,9 @@
 
 Die Kopfzeile zeigt Gerätename, Laufzeit seit Neustart, eine grobe CPU-Schätzung für beide Kerne sowie Datum und Uhrzeit. Auf schmalen Displays darf die Kopfzeile umbrechen. Laufzeit und CPU-Schätzung sind hellgelb dargestellt.
 
-Die erste Kartenreihe enthält die fünf direkt angeschlossenen Temperaturfühler. Weitere Karten zeigen Ausgangsstatus, Gasverbrauch, Regelungsart, Betriebsart und NTP-Server. Wunschraumtemperaturen und Kachelofenfunktionen stehen gemeinsam in einer weiteren Reihe.
+Die erste Kartenreihe enthält die fünf direkt angeschlossenen Temperaturfühler. Weitere Karten zeigen Gasverbrauch, Regelungsart, Betriebsart und NTP-Server. Die separate Ausgangsstatus-Kachel ist entfallen. Wunschraumtemperaturen und Kachelofenfunktionen stehen gemeinsam in einer weiteren Reihe.
 
-Die Webseite fragt einmal pro Sekunde einen gemeinsamen Status ab. Der ESP32 stellt diesen in seiner Hauptschleife zusammen. Bei einem veralteten oder nicht erreichbaren Status erscheinen die Ausgangs-LEDs grau.
+Die Webseite fragt einmal pro Sekunde einen gemeinsamen Status ab. Der ESP32 stellt diesen in seiner Hauptschleife zusammen. Bei einem veralteten oder nicht erreichbaren Status erscheinen die Ausgangssymbole grau und erhalten einen Hinweis auf den fehlenden Status.
 
 ### Temperaturtrend
 
@@ -47,11 +47,45 @@ Die externe Temperatur kommt per MQTT. Die Schaltschwellen haben eine Hysterese:
 
 Bleibt länger als 16 Minuten eine gültige Temperaturmeldung aus, gilt der Kachelofen als inaktiv. In Automatik führt das zur Raumregelung. Eine manuell gewählte Regelungsart bleibt bestehen.
 
-## Ausgangsstatus und LCD
+## Temperatur-Kacheln und Ausgangssymbole
 
-Die fünf LEDs zeigen Brenner, Boilerpumpe, Heizungspumpe, Mischer auf und Mischer zu. Grün bedeutet Ausgang eingeschaltet, Rot ausgeschaltet, Grau keine aktuelle Webrückmeldung. Das ist keine mechanische Rückmeldung des angeschlossenen Geräts.
+Küche, Außen, Gaskessel, Vorlauf und Boiler zeigen oben die Bezeichnung, darunter Thermometersymbol, Messwert und Einheit. Danach folgen die zugehörigen Ausgangssymbole und anschließend Hinweise und Einstellungen.
 
-Die LCD-Hauptanzeige aktualisiert geänderte Zeichen gezielt. Ungültige Fühlerwerte erscheinen als großes **X**. Der Wochentag ist auf der LCD-Hauptanzeige ausgeblendet; auf der Webseite bleibt er erhalten.
+| Kachel | Symbol und Bedeutung |
+|---|---|
+| Gaskessel | Flamme: Pastellrot bei Brennerausgang ein, Grau bei aus; Heizungspumpe: Grün bei Ausgang ein, Grau bei aus |
+| Boiler | Boilerpumpe: Grün bei Ausgang ein, Grau bei aus |
+| Vorlauf | Dreiwegeventil: Grün bei Fahrt mit ↑ Auf oder ↓ Zu, Grau bei Stopp |
+
+Alle Symbole zeigen die geschalteten Ausgänge, keine mechanische Rückmeldung und keine bestätigte Flammenerkennung. Fehlende Webdaten werden grau mit entsprechendem Statushinweis angezeigt. Gleichzeitig aktive Mischer-Richtungen werden als Ausgangskonflikt angezeigt.
+
+Das LCD zeigt ungültige Sensorwerte als X und aktualisiert nur geänderte Zeichen. Die Rückkehr aus einem Menü muss am Gerät vollständig geprüft werden.
+
+## Boiler-Solltemperatur und Einschaltdifferenz
+
+In der Boiler-Kachel lassen sich Solltemperatur und Einschaltdifferenz mit − / + in 0,1-°C-Schritten einstellen. Beide Felder sind mit den gespeicherten Werten vorbelegt. Der bestehende zulässige Wertebereich beträgt jeweils 0 bis 100 °C; er ist keine Empfehlung für die Anlage.
+
+**Boilereinstellungen speichern** übergibt beide Werte an die Hauptschleife. Erst nach erfolgreichem EEPROM-Commit werden sie aktiv und als gespeichert bestätigt. Bei Fehler bleiben die bisherigen Werte aktiv. Unveränderte Werte lösen keinen erneuten Schreibvorgang aus. LCD und Webseite verwenden dieselben Speicherstellen.
+
+Eine neue Ladung beginnt unter Solltemperatur minus Einschaltdifferenz; eine laufende Ladung endet bei Erreichen der Solltemperatur. Die Boiler-Kachel zeigt dazu den aktuellen Sollwert, die Einschaltdifferenz und die berechnete Startgrenze.
+
+Zusätzlich erscheint **Differenz Kessel − Boiler** mit Vorzeichen und zwei Nachkommastellen: positive Werte in Pastellrot, null oder negative Werte in Pastellblau. Bei ungültigem Kessel- oder Boilersensor steht ein Fehlerhinweis. Dies ist ausschließlich eine Anzeige; die bisherige Pumpenfreigabe bei wärmerem Kessel bleibt unverändert.
+
+## Heizkurve auf der Webseite
+
+In der Vorlauf-Kachel stehen unter Temperatur und Mischersymbol die maximale Vorlauftemperatur und die Kurvensteilheit. Beide lassen sich in 0,1-Schritten ändern und gemeinsam mit **Heizkurveneinstellungen speichern** sichern. Vorlaufmaximum: 0 bis 100 °C; Kurvensteilheit: 0,1 bis 10, ohne Einheit.
+
+Die Werte entsprechen den vorhandenen LCD-Einstellungen und wirken bei Außentemperaturregelung. Die bestehende Heizkurvenprüfung bleibt aktiv: Beispielsweise führt ein Vorlaufmaximum unter der gewünschten Raumtemperatur zu einer ungültigen Heizkurve und keiner daraus abgeleiteten Heizanforderung. Bei Speicherfehlern bleiben beide bisherigen Einstellungen aktiv.
+
+## Mischer in Nur Boiler
+
+Beim Wechsel zu **Nur Boiler** und beim Start in dieser Betriebsart wird einmalig für zwei Minuten Mischer zu geschaltet. Danach sind beide Richtungen aus; die Fahrt startet innerhalb derselben Betriebsart nicht erneut. Beim Verlassen wird sie abgebrochen. Die normale Mischerinitialisierung wird währenddessen unterdrückt.
+
+Die Dauer steht separat in `config.h` als `MISCHER_BOILER_ZUFAHRT_MINUTEN` mit Standardwert `2UL`. Die Restwärme-Wartebedingung von Aus gilt hier nicht. Die bestehende Vorlaufsensor-Fehlerreaktion hat Vorrang; die Zwei-Minuten-Frist wird ab Eintritt in Nur Boiler gemessen und bei einer Sensorsperre nicht neu gestartet.
+
+Zehn Minuten nach Ende der ersten Schließfahrt wird der aktuelle Vorlauf mit dem Messwert beim Fahrtende verglichen. Ist die Temperatur gesunken, bleibt der Mischer stehen. Bei gleicher oder höherer Temperatur folgt genau eine weitere Schließfahrt mit derselben Dauer von zwei Minuten; anschließend bleibt der Mischer stehen. Es gibt keine endlose Wiederholung. Jede messbare Abnahme zählt, ohne zusätzliche Temperaturschwelle.
+
+Die Wartezeit steht in `config.h` als `MISCHER_BOILER_NACHPRUEFUNG_MINUTEN` mit Standardwert `10UL`. Bei ungültigem Vergleichswert wird keine Nachfahrt ausgelöst. Ein Vorlaufsensorfehler während der Wartephase verwirft die Referenz; die bestehende Sensorfehlerbehandlung bleibt vorrangig. Verlassen von Nur Boiler bricht den gesamten Ablauf ab. Ein erneuter Eintritt beginnt einen neuen Ablauf.
 
 ## Mischer beim Ausschalten
 

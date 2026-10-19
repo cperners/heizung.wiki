@@ -78,3 +78,11 @@ Webstatus und MQTT behalten ihre JSON-Dokumente und Variant-Speicherpools zwisch
 `ota_diagnostics.inc` beobachtet die ElegantOTA-Callbacks und ergänzt in der Hauptschleife Fehler-/Fortschrittsinformationen. Ein eigener Mutex schützt die Momentaufnahme. Es werden keine automatischen Abbrüche oder zusätzlichen Neustarts ausgelöst. Die Heizungs- und Fehlersperrlogik wurde durch diese Optimierung nicht verändert.
 
 Betriebsarten verwenden für Web und alle sechs MQTT-Modusbefehle `applyOperatingMode()`. Die älteren LCD-Einstellwege sind damit nicht vollständig vereinheitlicht. Die Struktur bleibt eine Mischung eigenständiger Module und gemeinsam eingebundener Implementierungsabschnitte.
+
+## Web-Einstellungen und Ausgangssymbole
+
+Boiler-Solltemperatur/Einschaltdifferenz und Vorlaufmaximum/Kurvensteilheit werden als getrennte, begrenzte Anfragen unter dem vorhandenen kritischen Abschnitt übernommen. Die Hauptschleife speichert das jeweilige Wertepaar zuerst und ändert die Laufzeitwerte nur bei Erfolg. Bei Fehler wird der EEPROM-Puffer auf die bisherigen Werte zurückgesetzt. Anfragen nutzen eindeutige Kennungen und den bestehenden Ergebnisring mit acht Plätzen; offene Ergebnisse werden nicht überschrieben. Alte Clients können die zusätzlichen Parameter weglassen.
+
+Die Boiler-Differenz wird nur mit zwei gültigen Sensoren angezeigt. Ausgangssymbole verwenden die vorhandenen fünf Ausgangszustände der gemeinsamen Web-Statusabfrage. Die Symbole sind lokal eingebettete SVGs; zusätzliche Icon-Abfragen werden nicht benötigt.
+
+`updateMischerBoilerMode()` betreut in jeder Schleife die einmalige Boiler-Schließfahrt. Nach Abschluss der ersten Fahrt werden Referenztemperatur und Wartebeginn gespeichert. Nach zehn Minuten entscheidet ein einmaliger Vergleich über genau eine Nachfahrt. Der Abschluss bleibt bis zum nächsten Eintritt gespeichert, damit ein Timerüberlauf keine neue Fahrt startet. Beim Übergang nach Aus bleiben dessen bereits gesetzte Ausgänge erhalten. Sensorfehlerlogik hat Vorrang.

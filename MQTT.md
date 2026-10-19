@@ -126,3 +126,9 @@ Der reguläre JSON-Status enthält zusätzlich `ota`:
 | `activityAgeMs` | Alter der letzten beobachteten Callback-Aktivität |
 
 Die Diagnose greift nicht in einen Upload ein und bricht ihn nicht automatisch ab. Ein erfolgreicher Abschluss kann wegen des anschließenden Neustarts nur kurz sichtbar sein oder vor dem nächsten MQTT-Zyklus verschwinden. Das Sendeintervall bleibt ungefähr zehn Sekunden.
+
+## Ergänzte Boiler-Statuswerte
+
+Der regelmäßige JSON-Status enthält neben `T1Boiler` (Boiler-Solltemperatur) nun `boilerEinschaltdifferenz` und `boilerLadestartUnter`, jeweils als Zahlen in Grad Celsius. `boilerLadestartUnter` ist Solltemperatur minus Einschaltdifferenz. Das Sendeintervall bleibt unverändert.
+
+Die farbige Differenzanzeige Kessel minus Boiler ist eine Webanzeige und fügt kein eigenes MQTT-Feld hinzu. Die neuen Webformulare ergänzen keine neuen MQTT-Kommandos. Historische Temperaturkommandos sind damit nicht automatisch auf die neue geprüfte Web-Speicherung umgestellt.

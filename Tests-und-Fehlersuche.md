@@ -98,3 +98,19 @@ Nach Upload der neuesten Optimierungen noch prüfen:
 4. Bei einem späteren OTA-Fehler die Zeile OTA oder `/ota-status` prüfen; Diagnose wird bei Neustart zurückgesetzt.
 
 Die letzte bestätigte Auswahlreihenfolge lautet Aus, Automatikbetrieb, nur Heizung, nur Boiler, Urlaub. Der Gerätetest der neuesten Speicher-/OTA-Optimierungen und ein dokumentierter mehrtägiger Vergleich stehen noch aus.
+
+## Neue Web-Einstellungen und Mischer-Schließfahrt
+
+Lokal erfolgreich geprüft: Firmware-Build, JavaScript-Syntax, vollständige HTML-Platzhalterausgabe, Übernahme beider Wertepaare bei erfolgreichem Speichern, Beibehalten der bisherigen Werte und Puffer bei Speicherfehler, Grenzwerte und nicht endliche Eingaben, Statusfarben und Zuordnung der fünf Ausgänge. Ein Host-Ablauftest prüft die Boiler-Schließfahrt vor/bei Ablauf von 120 Sekunden, dauerhaftes Stoppen, erneuten Eintritt, Betriebsartwechsel, Vorrang der Sensorsperre und Übergang nach Aus. Dies ersetzt keinen Gerätetest.
+
+Nach dem Upload noch gezielt prüfen:
+
+1. Alle fünf Temperatur-Kacheln: Bezeichnung, Temperatur und dann Ausgangssymbole; keine separate Ausgangsstatus-Kachel.
+2. Boiler-Sollwert und Einschaltdifferenz gemeinsam speichern und nach einem Neustart vergleichen.
+3. Vorlaufmaximum und Kurvensteilheit gemeinsam speichern und nach Neustart vergleichen.
+4. Kessel-minus-Boiler-Anzeige mit Vorzeichen und Pastellfarben prüfen; Messwerte bei Sensorfehler nicht als gültige Differenz darstellen.
+5. Nur Boiler wählen: einmalige Schließfahrt, nach zwei Minuten beide Ausgänge aus; Betriebsartwechsel muss abbrechen.
+
+Die neuen Funktionen sind noch nicht vollständig am Gerät bestätigt. Die Nachprüfung ist lokal getestet: 120 Sekunden erste Fahrt, 600 Sekunden Wartezeit ab Fahrtende, keine Nachfahrt bei sinkender Temperatur, genau eine weitere 120-Sekunden-Fahrt bei gleichem oder höherem Vorlauf, keine weitere Wiederholung, Abbruch bei Betriebsartwechsel und keine Nachfahrt bei ungültigem Messwert oder verworfener Referenz. Die lokale Prüfung deckt auch das Verhindern einer erneuten Fahrt nach Timerüberlauf bei bereits abgeschlossenem Ablauf ab.
+
+Am Gerät zusätzlich prüfen: Referenztemperatur beim ersten Fahrtende notieren, nach zehn Minuten mit dem Vorlauf vergleichen und die gegebenenfalls folgende zweite Schließfahrt beobachten. Dieser Ablauf ist noch nicht am Gerät bestätigt.
