@@ -102,7 +102,7 @@ Das Objekt `diagnostics` wird im bestehenden Zehn-Sekunden-JSON mitgesendet:
 
 Die Schleifenmessung beginnt in `loop()` und umfasst nicht die komplette Setup-Dauer. Das jüngste Fenster wird beim MQTT-Versand abgelesen; nicht jedes Ein-Sekunden-Fenster wird über MQTT übertragen. Speicherwerte sind Momentaufnahmen, keine vollständige Aufzeichnung jedes kurzfristigen Engpasses.
 
-Kachelofenmeldungen werden nach mehr als **16 Minuten** ohne gültige Aktualisierung als veraltet behandelt.
+Kachelofenmeldungen werden nach mehr als **21 Minuten** ohne gültige Aktualisierung als veraltet behandelt.
 
 ## Einheitliche Betriebsarten und neue Urlaubskommandos
 
@@ -132,3 +132,19 @@ Die Diagnose greift nicht in einen Upload ein und bricht ihn nicht automatisch a
 Der regelmäßige JSON-Status enthält neben `T1Boiler` (Boiler-Solltemperatur) nun `boilerEinschaltdifferenz` und `boilerLadestartUnter`, jeweils als Zahlen in Grad Celsius. `boilerLadestartUnter` ist Solltemperatur minus Einschaltdifferenz. Das Sendeintervall bleibt unverändert.
 
 Die farbige Differenzanzeige Kessel minus Boiler ist eine Webanzeige und fügt kein eigenes MQTT-Feld hinzu. Die neuen Webformulare ergänzen keine neuen MQTT-Kommandos. Historische Temperaturkommandos sind damit nicht automatisch auf die neue geprüfte Web-Speicherung umgestellt.
+
+## Restwärme- und Wiederanlaufdiagnose
+
+| Feld | Bedeutung |
+|---|---|
+| `restwaermeAktiv` | Aus befindet sich im Restwärmepfad; tatsächliche Ausgänge können zusätzlich durch Fehlerbedingungen begrenzt sein |
+| `restwaermeZieltemperatur` | Gespeicherte Kessel-Zieltemperatur, Standard 35 °C, Webbereich 30–40 °C |
+| `recovery.resetReason` | Neustartgrund |
+| `recovery.previousLoopPhase` | Grobe vorherige Programmphase, soweit erhalten und validiert |
+| `recovery.wifiDisconnects` | WLAN-Abbrüche seit Start |
+| `recovery.wifiReconnectAttempts` | Vom Programm ausgelöste WLAN-Wiederanläufe seit Start |
+| `recovery.wifiLastDisconnectReason` | Zuletzt erfasster WLAN-Abbruchgrund; 0 vor dem ersten Abbruch |
+| `recovery.watchdogInitResult`, `recovery.watchdogAddResult`, `recovery.watchdogStatusResult` | Ergebnisse der Watchdog-Einrichtung/Registrierungsprüfung |
+| `recovery.watchdogTimeoutSeconds` | Konfigurierte Watchdogfrist, derzeit 200 Sekunden |
+
+Die Restwärmefunktion setzt die Betriebsart nicht auf Automatik: Sie bleibt Aus. Die normale Moduswahl in `atRegelung` wird ebenfalls nicht überschrieben. Die Restwärmeregelung verwendet unabhängig davon die Heizkurve. Es wurde kein neuer MQTT-Befehl für die Restwärme-Zieltemperatur ergänzt. Das Statusintervall bleibt ungefähr zehn Sekunden.

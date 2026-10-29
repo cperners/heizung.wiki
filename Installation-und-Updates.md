@@ -64,3 +64,7 @@ Im Betrieb traten wiederholt `Update failed – No Error` und Verbindungsabbrüc
 Ein möglicher Codepfad ist ein bereits geöffneter Update-Vorgang: Das Framework kann einen erneuten Start ohne gesetzten Fehlercode ablehnen. Das wurde als Möglichkeit gefunden, am Gerät aber noch nicht bewiesen.
 
 Die neue OTA-Diagnose ist auf der Hauptseite unter Systemdiagnose, über `/ota-status` und im MQTT-Objekt `ota` zugänglich. Sie beobachtet Start, Fortschritt und Abschluss. Nach erfolgreichem Neustart beginnt die Beobachtung neu. Kein Fortschritt nach 30 Sekunden ist eine Diagnose, keine automatische Abbruchanweisung. Weitere Uploadversuche nicht parallel starten; Fehlermeldung, Diagnose und Erreichbarkeit festhalten, bevor neu gestartet wird.
+
+## Fester OTA-Dateiname
+
+Die bereitgestellte aktuelle Produktionsdatei heißt immer **heizung-produktion-ota.bin** und wird bei einem neuen Build aktualisiert. Keine wechselnden Funktionsnamen sind für den normalen Upload nötig. Die Datei enthält die lokal eingebauten Zugangsdaten und wird nicht ins öffentliche Repository hochgeladen. Gerätetests sind nach jedem relevanten Update separat erforderlich.

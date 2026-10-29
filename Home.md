@@ -1,12 +1,13 @@
 # ESP32-Heizungssteuerung
 
-Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `e2a5c61` abgeglichen; Stand: 19. Oktober 2026.
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `0f8ea93` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
 
 Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
 
 ## Inhalt
 
 - [[Bedienung]]: Weboberfläche, Regelungsarten, Betriebsarten und Einstellungen.
+- [[Restwaermebetrieb]]: Geregelte Wärmeabfuhr in Aus, Zieltemperatur und Testablauf.
 - [[Urlaubsbetrieb]]: Durchgehende Raumtemperatur, Boiler aus und MQTT-Bedienung.
 - [[MQTT]]: Themen, Nachrichtenformate, Befehle und JSON-Status.
 - [[Sensoren-und-Fehlerverhalten]]: Fühler, Validierung und Reaktion der Ausgänge.
@@ -35,3 +36,7 @@ Funktionstests wurden am Testgerät und am aktiven Gerät durchgeführt. Eine vo
 ## Neueste Ergänzungen
 
 Die Temperatur-Kacheln enthalten die zugehörigen Ausgangssymbole. Boiler-Solltemperatur, Einschaltdifferenz, Vorlaufmaximum und Kurvensteilheit sind auf der Webseite einstellbar. Nur Boiler begrenzt die erste Mischer-Schließfahrt auf zwei Minuten und prüft nach zehn Minuten einmalig auf fehlende Vorlauf-Abkühlung. Bedienung und noch offene Gerätetests stehen auf [[Bedienung]] und [[Tests-und-Fehlersuche]].
+
+## Aktueller Funktionsstand
+
+Neu ist die geregelte Restwärmeabfuhr in Aus mit Brennersperre und gespeicherter Zieltemperatur von 30 bis 40 °C (Standard 35 °C). Hinzu kommen die getrennte 30-Grad-Heizkreisfreigabe bei Außentemperaturregelung, 21 Minuten Gültigkeit für Kachelofenmeldungen sowie die WLAN-/Neustartdiagnose. Die neue Restwärmefunktion ist lokal gebaut und geprüft, der vollständige Gerätetest steht aus. Siehe [[Restwaermebetrieb]].

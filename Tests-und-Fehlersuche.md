@@ -65,18 +65,20 @@ Diese Rückmeldungen sind Funktionsprüfungen, keine vollständige Abnahme aller
 
 Änderungen sollten einzeln gebaut, am Testgerät geprüft und erst dann am aktiven System verwendet werden. Beim Fehlertest am aktiven Heizsystem muss die Wirkung auf reale Ausgänge berücksichtigt werden.
 
-## Mischerabschaltung mit Restwärme
+## Restwärmeabfuhr bei Aus
 
-Build und lokale Ablaufprüfungen waren erfolgreich. Der Betreiber hat einen ersten Gerätetest als passend gemeldet. Damit sind nicht alle Kombinationen abschließend am Gerät geprüft.
+Der frühere erste Gerätetest bezog sich auf die alte Warte-/Schließlogik. Die neue geregelte Wärmeabfuhr mit einstellbarer Zieltemperatur ist lokal geprüft, aber noch nicht vollständig am Gerät bestätigt.
 
-Gezielte Prüffälle:
+1. Bei warmem Kessel von Automatik oder Nur Heizung auf Aus wechseln: Brenner aus, Heizungspumpe an und Vorlauf nach Heizkurve regeln.
+2. Vorlaufmaximum und Verhalten bei bereits erreichter Raumtemperatur kontrollieren.
+3. Bei höchstens gespeichertem Ziel (Standard 35 °C) muss die reguläre Pumpenanforderung enden und die zweiminütige Schließfahrt beginnen.
+4. Danach beide Mischer-Ausgänge aus; bei Wiedererwärmung wieder geregelte Wärmeabfuhr.
+5. Zieltemperatur innerhalb 30–40 °C speichern und nach Neustart auf Erhalt prüfen.
+6. Betriebsartwechsel muss den Aus-Ablauf abbrechen. Sensorfehlerfälle nur unter kontrollierten Anlagenbedingungen prüfen.
 
-1. Bei Kessel über 30 °C Aus wählen: beide Mischer-Richtungen aus, keine Schließfahrt.
-2. Bei gültigen 30 °C oder darunter: Schließfahrt beginnt und endet nach zwei Minuten.
-3. Aus weiter aktiv lassen: keine erneute Fahrt.
-4. Während der Fahrt wieder einschalten: Fahrt wird beendet; die normale Initialisierung wird wieder freigegeben.
-5. Warmer oder ungültiger Kesselsensor während der Fahrt: stoppen; nach erneuter Freigabe volle Zeit neu starten.
-6. Start in Aus: dieselbe Temperaturfreigabe beachten.
+Die Hosttests verwenden tatsächliche Quellfunktionen mit simulierten Sensoren, Ausgängen und EEPROM. Sie prüfen Grenzen bei 30, 35 und 40 °C, Brennersperre, Heizkurve trotz vorheriger Raumregelung, Vorlaufbegrenzung, Mischerimpulse, Schließdauer, Wiedererwärmung und Sensorfehler. Die Speicherprüfung deckt ungültige Werte, unveränderte Einstellungen, Altclients, fehlgeschlagene Commits und die Wiederherstellung des bisherigen Puffers ab. Speicher-/Ablauftests verwenden AddressSanitizer und UndefinedBehaviorSanitizer. Kein Test bestätigt die reale Hydraulik oder Relaisfunktion.
+
+Ausführen im Projekt: `python3 tests/host/test_off_heat_recovery.py`, `python3 tests/host/test_recovery_setting.py`, `python3 tests/host/test_space_heating_gate.py` und `python3 tests/host/test_network_recovery.py`.
 
 ## Laufzeitvergleich bei langsamem Webserver
 
@@ -114,3 +116,9 @@ Nach dem Upload noch gezielt prüfen:
 Die neuen Funktionen sind noch nicht vollständig am Gerät bestätigt. Die Nachprüfung ist lokal getestet: 120 Sekunden erste Fahrt, 600 Sekunden Wartezeit ab Fahrtende, keine Nachfahrt bei sinkender Temperatur, genau eine weitere 120-Sekunden-Fahrt bei gleichem oder höherem Vorlauf, keine weitere Wiederholung, Abbruch bei Betriebsartwechsel und keine Nachfahrt bei ungültigem Messwert oder verworfener Referenz. Die lokale Prüfung deckt auch das Verhindern einer erneuten Fahrt nach Timerüberlauf bei bereits abgeschlossenem Ablauf ab.
 
 Am Gerät zusätzlich prüfen: Referenztemperatur beim ersten Fahrtende notieren, nach zehn Minuten mit dem Vorlauf vergleichen und die gegebenenfalls folgende zweite Schließfahrt beobachten. Dieser Ablauf ist noch nicht am Gerät bestätigt.
+
+## Unbeabsichtigter Wechsel nach ioBroker-Neustart
+
+Beim manuellen Neustart von ioBroker wurde auf dem Heizungs-Steuerthema `setheizung` beobachtet. Nach Deaktivieren von **Eigene States beim Verbinden publizieren** im MQTT-Client-Adapter blieb die Heizung bei wiederholtem Neustart in Aus und es kam kein neuer Steuerbefehl. Dies bestätigt die Start-Veröffentlichung für den beobachteten Fall. Die Option betrifft alle eigenen States der betreffenden Adapterinstanz; normale spätere Aktualisierungen bleiben möglich. Der nächste reguläre Proxmox-Backup-Lauf war noch zu beobachten.
+
+Das ist von dem früheren IP-Ausfall nach dem Ausschalten zu trennen. Dessen Ursache ist nicht abschließend bewiesen. Die ergänzte WLAN-Korrektur und Wiederanlaufdiagnose liefern Gegenmaßnahmen und weitere Messwerte, aber keinen nachträglichen Absturzbeweis.

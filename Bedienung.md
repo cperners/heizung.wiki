@@ -45,7 +45,7 @@ Der Tagbeginn muss vor dem Nachtbeginn liegen. Ein Tagesintervall über Mitterna
 
 Die externe Temperatur kommt per MQTT. Die Schaltschwellen haben eine Hysterese: Aktivierung ab Einschaltgrenze, Deaktivierung bei oder unter Ausschaltgrenze. Die Einschaltgrenze muss größer als die Ausschaltgrenze sein. Die Tasten ändern die Werte in halben Gradschritten.
 
-Bleibt länger als 16 Minuten eine gültige Temperaturmeldung aus, gilt der Kachelofen als inaktiv. In Automatik führt das zur Raumregelung. Eine manuell gewählte Regelungsart bleibt bestehen.
+Bleibt länger als 21 Minuten eine gültige Temperaturmeldung aus, gilt der Kachelofen als inaktiv. In Automatik führt das zur Raumregelung. Eine manuell gewählte Regelungsart bleibt bestehen.
 
 ## Temperatur-Kacheln und Ausgangssymbole
 
@@ -73,7 +73,7 @@ Zusätzlich erscheint **Differenz Kessel − Boiler** mit Vorzeichen und zwei Na
 
 ## Heizkurve auf der Webseite
 
-In der Vorlauf-Kachel stehen unter Temperatur und Mischersymbol die maximale Vorlauftemperatur und die Kurvensteilheit. Beide lassen sich in 0,1-Schritten ändern und gemeinsam mit **Heizkurveneinstellungen speichern** sichern. Vorlaufmaximum: 0 bis 100 °C; Kurvensteilheit: 0,1 bis 10, ohne Einheit.
+In der Vorlauf-Kachel stehen unter Temperatur und Mischersymbol die maximale Vorlauftemperatur und die Kurvensteilheit. Beide lassen sich in 0,1-Schritten ändern und gemeinsam mit **Vorlaufeinstellungen speichern** sichern. Vorlaufmaximum: 0 bis 100 °C; Kurvensteilheit: 0,1 bis 10, ohne Einheit.
 
 Die Werte entsprechen den vorhandenen LCD-Einstellungen und wirken bei Außentemperaturregelung. Die bestehende Heizkurvenprüfung bleibt aktiv: Beispielsweise führt ein Vorlaufmaximum unter der gewünschten Raumtemperatur zu einer ungültigen Heizkurve und keiner daraus abgeleiteten Heizanforderung. Bei Speicherfehlern bleiben beide bisherigen Einstellungen aktiv.
 
@@ -87,13 +87,21 @@ Zehn Minuten nach Ende der ersten Schließfahrt wird der aktuelle Vorlauf mit de
 
 Die Wartezeit steht in `config.h` als `MISCHER_BOILER_NACHPRUEFUNG_MINUTEN` mit Standardwert `10UL`. Bei ungültigem Vergleichswert wird keine Nachfahrt ausgelöst. Ein Vorlaufsensorfehler während der Wartephase verwirft die Referenz; die bestehende Sensorfehlerbehandlung bleibt vorrangig. Verlassen von Nur Boiler bricht den gesamten Ablauf ab. Ein erneuter Eintritt beginnt einen neuen Ablauf.
 
-## Mischer beim Ausschalten
+## Geregelte Restwärme in Aus
 
-Bei Betriebsart **Aus** werden beide Mischer-Richtungen zunächst abgeschaltet: Der Mischer bleibt in seiner Position, damit bei warmem Kessel nicht sofort zugefahren wird. Erst bei einer gültigen Kesseltemperatur von **30 °C oder darunter** beginnt die einmalige **zweiminütige Schließfahrt**. Anschließend sind beide Richtungen aus.
+Beim Wechsel von Automatik oder Nur Heizung auf **Aus** wird der Brenner abgeschaltet und über die zentrale Ausgangsfunktion gesperrt. Neue Heiz- und Boileranforderungen sind aus. Bei warmem Kessel führt der Heizkreis Restwärme ab: Die Heizungspumpe läuft und der Mischer regelt den Vorlauf nach der vorhandenen Heizkurve. Dies gilt auch bei zuvor gewählter Raumtemperaturregelung; die erreichte Raumtemperatur verhindert diese Restwärmeabfuhr nicht.
 
-Die Wartephase zählt nicht zur Fahrzeit. Bei erneutem Temperaturanstieg über 30 °C oder ungültigem Kesselsensor wird eine laufende Fahrt gestoppt. Nach erneuter Freigabe beginnt die volle Schließzeit neu. Eine abgeschlossene Fahrt startet nicht erneut, solange Aus gewählt bleibt. Wiedereinschalten bricht die Fahrt ab und gibt die vorhandene Mischerinitialisierung frei. Das Verhalten gilt auch beim Gerätestart in Aus.
+Die Zieltemperatur ist in der **Vorlauf-Kachel** in 0,1-°C-Schritten von **30 bis 40 °C** einstellbar. Der Standard bleibt **35 °C**. Mit **Vorlaufeinstellungen speichern** werden Zieltemperatur, Vorlaufmaximum und Kurvensteilheit gemeinsam gespeichert und erst nach erfolgreichem Speichern aktiv. Der Wert bleibt nach Neustart erhalten.
 
-Diese Funktion verändert nicht den Pumpennachlauf. Sie garantiert allein keine Restwärmeabfuhr; dafür sind Pumpen, Ventilstellung und Hydraulik gemeinsam maßgeblich.
+Bei gültiger Kesseltemperatur höchstens Zieltemperatur endet die reguläre Pumpenanforderung. Der Mischer fährt einmalig für die eingestellte Dauer (Standard zwei Minuten) zu und stoppt dann. Erwärmt sich der Kessel erneut über das Ziel, wird die Schließfahrt abgebrochen und die geregelte Restwärmeabfuhr wieder aufgenommen. Das gilt auch beim Start mit gespeicherter Betriebsart Aus.
+
+Die Webseite zeigt **AUS / RESTWAERME** und **RESTWAERME / HEIZKURVE**. Die Heizkurve nutzt Tag-/Nacht-Sollwert und Außentemperatur; ihr Vorlauf-Sollwert bleibt durch das vorhandene Vorlaufmaximum begrenzt. Sensorfehlersperren, begrenzter Fehlernachlauf und die separate Pumpenschutzbewegung bleiben bestehen. Die hydraulische Wärmeabfuhr und der reale Ablauf müssen am Gerät noch geprüft werden. Details: [[Restwaermebetrieb]].
+
+## Heizkreisfreigabe bei Außentemperaturregelung
+
+In Automatik und Nur Heizung wird der Heizkreis bei Außentemperaturregelung unabhängig von der bisherigen Boiler-Kesselfreigabe behandelt. Bei gültigen Sensoren und gültiger Heizkurve ist die Freigabe ab 30 °C Kesseltemperatur möglich. Darunter werden die reguläre Pumpenanforderung beendet und normale Mischerbewegungen gestoppt; die gesonderte Initialisierung und Sensorfehlerbehandlung bleiben bestehen. Die Boilerfreigabe und Raumregelung behalten ihren bisherigen Ablauf.
+
+Diese 30-Grad-Heizkreisgrenze und die einstellbare Restwärme-Zieltemperatur von standardmäßig 35 °C sind unterschiedliche Parameter. Die erste gilt im Heizbetrieb, die zweite für die Wärmeabfuhr in Aus.
 
 ## Systemdiagnose
 
@@ -103,7 +111,7 @@ Zur Fehlersuche Werte kurz nach dem Start und beim Auftreten einer Verzögerung 
 
 ## LoRaWAN-Kachelofentemperatur
 
-Die Quelle liefert alle fünf Minuten. Der Timeout von 16 Minuten überbrückt zwei ausbleibende Meldungen mit etwas Zeitreserve. Danach wird der Ofen als inaktiv behandelt. Die Temperaturmeldung ist eine reine Zahl mit Dezimalpunkt. Beim geprüften Node-RED/ioBroker-Ausgang musste der Schreibtyp auf `command` (`ack=false`) stehen, damit der MQTT-Adapter sie tatsächlich veröffentlichte. Das hängt von der Adapterkonfiguration ab; ein aktualisierter ioBroker-Datenpunkt allein bestätigt keinen MQTT-Versand.
+Die Quelle liefert alle fünf Minuten. Der Timeout von 21 Minuten überbrückt bei regelmäßiger Fünf-Minuten-Sendung drei ausbleibende Meldungen mit etwas Zeitreserve. Danach wird der Ofen als inaktiv behandelt. Die Temperaturmeldung ist eine reine Zahl mit Dezimalpunkt. Beim geprüften Node-RED/ioBroker-Ausgang musste der Schreibtyp auf `command` (`ack=false`) stehen, damit der MQTT-Adapter sie tatsächlich veröffentlichte. Das hängt von der Adapterkonfiguration ab; ein aktualisierter ioBroker-Datenpunkt allein bestätigt keinen MQTT-Versand.
 
 ## Urlaub und WLAN-Kachel
 

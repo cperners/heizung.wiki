@@ -65,9 +65,9 @@ Diese Angaben beschreiben die Projektkonfiguration, nicht eine Aussage über die
 
 `src/firmware/runtime_diagnostics.inc` erfasst Speicherzustand und Schleifenabstände. Die Hauptschleife aktualisiert die Werte; Webstatus und MQTT lesen diese Diagnose. Speicherwerte werden ungefähr einmal pro Sekunde mit derselben Heap-Kategorie `MALLOC_CAP_8BIT` abgerufen.
 
-Die Mischerabschaltung in Aus ist ein nicht blockierender Zustand in `mixer.inc`, der in jeder Hauptschleife vor der normalen Mischerbehandlung aktualisiert wird. Restwärme-Wartephase und Fahrzeit sind getrennt. Die beiden Parameter stehen in `config.h`.
+Der nicht blockierende Aus-Zustand in `mixer.inc` entscheidet vor der normalen Regelung zwischen geregelter Restwärmeabfuhr und abschließender Schließfahrt. `kein_Betrieb()` hält Wärmeanforderungen und Brenner aus; `runOffHeatRecovery()` verwendet die Heizkurve unabhängig von der ausgewählten Raum-/Außenregelung. Normale Außenregelung und Restwärme verwenden denselben Mischerimpulsregler. Eine zentrale Ausgangssperre verhindert Brenneranforderungen in Aus.
 
-Der Kachelofen-Timeout ist aktuell noch als 16-Minuten-Konstante in `shared_state.inc` definiert. Eine spätere Auslagerung nach `config.h` wurde vorgemerkt und ist noch nicht umgesetzt.
+Der Kachelofen-Timeout ist aktuell noch als 21-Minuten-Konstante in `shared_state.inc` definiert. Eine spätere Auslagerung nach `config.h` wurde vorgemerkt und ist noch nicht umgesetzt.
 
 ## Optimierung von Webausgabe und MQTT
 
@@ -81,8 +81,18 @@ Betriebsarten verwenden für Web und alle sechs MQTT-Modusbefehle `applyOperatin
 
 ## Web-Einstellungen und Ausgangssymbole
 
-Boiler-Solltemperatur/Einschaltdifferenz und Vorlaufmaximum/Kurvensteilheit werden als getrennte, begrenzte Anfragen unter dem vorhandenen kritischen Abschnitt übernommen. Die Hauptschleife speichert das jeweilige Wertepaar zuerst und ändert die Laufzeitwerte nur bei Erfolg. Bei Fehler wird der EEPROM-Puffer auf die bisherigen Werte zurückgesetzt. Anfragen nutzen eindeutige Kennungen und den bestehenden Ergebnisring mit acht Plätzen; offene Ergebnisse werden nicht überschrieben. Alte Clients können die zusätzlichen Parameter weglassen.
+Boiler-Solltemperatur/Einschaltdifferenz und Vorlaufmaximum/Kurvensteilheit werden als getrennte, begrenzte Anfragen unter dem vorhandenen kritischen Abschnitt übernommen. Die Hauptschleife speichert die jeweilige Einstellungsgruppe zuerst und ändert die Laufzeitwerte nur bei Erfolg. Bei Fehler wird der EEPROM-Puffer auf die bisherigen Werte zurückgesetzt. Anfragen nutzen eindeutige Kennungen und den bestehenden Ergebnisring mit acht Plätzen; offene Ergebnisse werden nicht überschrieben. Alte Clients können die zusätzlichen Parameter weglassen.
 
 Die Boiler-Differenz wird nur mit zwei gültigen Sensoren angezeigt. Ausgangssymbole verwenden die vorhandenen fünf Ausgangszustände der gemeinsamen Web-Statusabfrage. Die Symbole sind lokal eingebettete SVGs; zusätzliche Icon-Abfragen werden nicht benötigt.
 
 `updateMischerBoilerMode()` betreut in jeder Schleife die einmalige Boiler-Schließfahrt. Nach Abschluss der ersten Fahrt werden Referenztemperatur und Wartebeginn gespeichert. Nach zehn Minuten entscheidet ein einmaliger Vergleich über genau eine Nachfahrt. Der Abschluss bleibt bis zum nächsten Eintritt gespeichert, damit ein Timerüberlauf keine neue Fahrt startet. Beim Übergang nach Aus bleiben dessen bereits gesetzte Ausgänge erhalten. Sensorfehlerlogik hat Vorrang.
+
+## Gespeicherte Restwärmetemperatur
+
+Die Adresse `EEADDRESS_RESTWAERME_ZIEL` liegt bei 172; ein Float passt damit in den bereits bestehenden EEPROM-Bereich von 176 Bytes. Bestehende Felder werden nicht verschoben. Ein unbekannter oder ungültiger neuer Wert wird auf den Standard 35 °C gesetzt. Das Vorlaufformular übergibt den optionalen Parameter `restwaerme`; die Hauptschleife speichert ihn zusammen mit Vorlaufmaximum und optionaler Kurvensteilheit. Erst ein erfolgreicher Commit aktiviert die Werte. Bei Fehler wird auch der bisherige Restwärmewert im EEPROM-Puffer wiederhergestellt. Alte Clients ohne diesen Parameter ändern ihn nicht.
+
+## WLAN-Wiederanlauf und Neustartdiagnose
+
+Ein erfolgreicher IP-Bezug löscht den ausstehenden WLAN-Wiederverbindungsauftrag. Ein verspäteter Auftrag trennt keine bereits erholte Verbindung. Verbindungsaufrufe erfolgen in der Hauptschleife; Versuche haben mindestens 15 Sekunden Abstand und bleiben auch nach ausbleibenden Treiberevents möglich.
+
+Die Diagnose zählt WLAN-Abbrüche und Wiederanlaufversuche und protokolliert den letzten Abbruchgrund. Die Watchdog-Einrichtung erfasst Rückgabewerte und den tatsächlichen Registrierungsstatus; der konfigurierte Timeout bleibt 200 Sekunden. RTC-Speicher hält eine zuletzt markierte grobe Programmphase für geeignete Software-/Watchdog-Neustarts vor, nicht zuverlässig nach vollständigem Stromausfall. Sie ist kein Stacktrace und kein Beweis für die Fehlerursache. Webstatus und MQTT enthalten diese Angaben.

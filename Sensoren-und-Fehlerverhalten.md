@@ -53,17 +53,12 @@ Die Berechnung prüft Eingaben und Rechenergebnisse, vermeidet ungültige Divisi
 
 Fehlersperren decken definierte Softwarefälle ab. Relaiskontaktfehler, falsch angeschlossene Aktoren, elektrische Störungen oder eine mechanisch blockierte Pumpe werden nicht durch eine echte Aktorrückmeldung erkannt. Für die Anlagenbewertung bleiben unabhängige Hardware-Schutzfunktionen und Prüfungen notwendig.
 
-## Vorrang der Betriebsart Aus
+## Restwärmebetrieb und Betriebsart Aus
 
-In Aus hat die temperaturabhängige Schließlogik Vorrang vor Initialisierung, normaler Regelung und der 20-Sekunden-Sensorfehler-Auffahrt. Beide Richtungen bleiben zunächst aus. Nur ein gültiger Kesselsensor bis 30 °C erlaubt die zweiminütige Schließfahrt. Der Vorlaufsensor ist dafür keine zusätzliche Freigabebedingung.
+Der Brenner wird in Aus unabhängig von gespeicherten Wärmeanforderungen gesperrt. Bei warmem oder noch nicht gültig erfasstem Kessel wird die Restwärmephase ausgewählt. Für eine reguläre Wärmeabfuhr müssen Kessel, Vorlauf und Außensensor gültig sein; der Raumfühler ist hierfür nicht erforderlich. Ungültiger Kesselsensor gilt nicht als bestätigte Abkühlung und löst deshalb keine blinde Schließfahrt aus.
 
-Wird der Kesselsensor ungültig oder wieder wärmer als die Grenze, stoppt die Fahrt. Nach erneuter Freigabe beginnt die volle Fahrzeit neu. Nach abgeschlossener Fahrt bleiben beide Ausgänge aus. Die Zeitüberwachung läuft in der Hauptschleife und ist keine unabhängige Hardwareabschaltung.
+In dieser Phase bleibt die vorhandene Vorlaufsensor-Fehlerreaktion aktiv: einmalige 20-Sekunden-Auffahrt, danach Sperre. Die bestehende Pumpenfehlerlogik lässt nur bereits laufende Pumpen begrenzt nachlaufen; ausgeschaltete Pumpen starten bei Sensorfehler nicht. Bei ungültigen Heizkurvenparametern erfolgt keine normale Pumpen-/Mischeranforderung aus der Restwärmeregelung.
 
-Konfiguration in `src/config.h`:
+Bei gültigem Kesselwert höchstens Restwärmeziel (Standard 35 °C, einstellbar 30–40 °C) endet die geregelte Wärmeabfuhr. Die anschließende zeitlich begrenzte Schließfahrt hat wie zuvor Vorrang vor normaler Initialisierung und Vorlaufsensor-Auffahrt; der Vorlaufsensor ist für diese bereits temperaturfreigegebene Schließfahrt keine zusätzliche Bedingung. Wird der Kessel erneut warm oder ungültig, wird die Schließfahrt abgebrochen und wieder der Restwärmepfad mit seinen Fehlerprüfungen verwendet.
 
-```cpp
-#define MISCHER_AUS_ZUFAHRT_MINUTEN 2UL
-#define MISCHER_AUS_KESSEL_MAX_TEMP 30.0f
-```
-
-Die 30-Grad-Grenze ist ein eigener Parameter für diese Mischerfunktion; eine Änderung verändert nicht automatisch die vorhandene Pumpen-Kesselgrenze.
+Die Zieltemperatur ist gespeichert, der Standard `MISCHER_AUS_KESSEL_MAX_TEMP` bleibt 35.0f. Die Schließdauer `MISCHER_AUS_ZUFAHRT_MINUTEN` bleibt zwei Minuten. Die Überwachung läuft in Software und ersetzt keine unabhängige Hardwareabschaltung. Details und Testgrenzen: [[Restwaermebetrieb]].
