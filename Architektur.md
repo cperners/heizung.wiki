@@ -65,7 +65,7 @@ Diese Angaben beschreiben die Projektkonfiguration, nicht eine Aussage über die
 
 `src/firmware/runtime_diagnostics.inc` erfasst Speicherzustand und Schleifenabstände. Die Hauptschleife aktualisiert die Werte; Webstatus und MQTT lesen diese Diagnose. Speicherwerte werden ungefähr einmal pro Sekunde mit derselben Heap-Kategorie `MALLOC_CAP_8BIT` abgerufen.
 
-Der nicht blockierende Aus-Zustand in `mixer.inc` entscheidet vor der normalen Regelung zwischen geregelter Restwärmeabfuhr und abschließender Schließfahrt. `kein_Betrieb()` hält Wärmeanforderungen und Brenner aus; `runOffHeatRecovery()` verwendet die Heizkurve unabhängig von der ausgewählten Raum-/Außenregelung. Normale Außenregelung und Restwärme verwenden denselben Mischerimpulsregler. Eine zentrale Ausgangssperre verhindert Brenneranforderungen in Aus.
+Der nicht blockierende Aus-Zustand in `mixer.inc` entscheidet vor der normalen Regelung zwischen geregelter Restwärmeabfuhr und abschließender Schließfahrt. `kein_Betrieb()` hält Wärmeanforderungen und Brenner aus; `runOffHeatRecovery()` verwendet die Heizkurve unabhängig von der ausgewählten Raum-/Außenregelung. Die Heizkurvenregelung bei Raum-/Außen-Heizbedarf und die Restwärme verwenden denselben Mischerimpulsregler. Eine zentrale Ausgangssperre verhindert Brenneranforderungen in Aus.
 
 Der Kachelofen-Timeout ist aktuell noch als 21-Minuten-Konstante in `shared_state.inc` definiert. Eine spätere Auslagerung nach `config.h` wurde vorgemerkt und ist noch nicht umgesetzt.
 
@@ -97,6 +97,20 @@ Ein erfolgreicher IP-Bezug löscht den ausstehenden WLAN-Wiederverbindungsauftra
 
 Die Diagnose zählt WLAN-Abbrüche und Wiederanlaufversuche und protokolliert den letzten Abbruchgrund. Die Watchdog-Einrichtung erfasst Rückgabewerte und den tatsächlichen Registrierungsstatus; der konfigurierte Timeout bleibt 200 Sekunden. RTC-Speicher hält eine zuletzt markierte grobe Programmphase für geeignete Software-/Watchdog-Neustarts vor, nicht zuverlässig nach vollständigem Stromausfall. Sie ist kein Stacktrace und kein Beweis für die Fehlerursache. Webstatus und MQTT enthalten diese Angaben.
 
-## Raum-Sollwert unterhalb der Kesselfreigabe
+## Raumregelung mit Heizkurve
 
-`controlSpaceHeating()` unterscheidet bei Raumregelung zwei Wege. Mit Kesselfreigabe wird unverändert `chckRoom()` ausgeführt. Ohne Freigabe wird kein neuer Pumpenstart ausgelöst; ein gültiger, endlicher Raumwert am oder über dem aktuellen Sollwert setzt die Pumpenanforderung jedoch zurück. Ohne Raumwärmebedarf beziehungsweise bei deaktiviertem Raumheizen kann die Anforderung ebenfalls enden. Anschließend werden die zentralen Ausgangs- und Sensorfehlerregeln angewendet. Die Boilerregelung wird unabhängig weiter behandelt; es wurde kein Lade-Vorrang ergänzt.
+`controlSpaceHeating()` ruft bei Raumregelung `chckRoom(kesselReady)` auf. Das Argument erlaubt oder verbietet einen neuen Pumpenstart, ohne die Auswertung eines bereits aktiven Heizkreises zu überspringen. Raum-Sollwert und Hysterese bestimmen den Pumpenzustand; ein laufender Heizkreis regelt den Vorlauf mit der Heizkurve auch unterhalb der bisherigen Kesselfreigabe. In Automatik und Nur Heizung wird die Kurve deshalb auch bei gewählter Raumregelung berechnet und validiert. Urlaub behält den bisherigen Sonderweg.
+
+`heatingPumpSensorFault()` ordnet der kombinierten Raumregelung Kessel-, Vorlauf-, Außen- und Raumsensor zu. Bei Außenregelung und Restwärme wird der Raumfühler nicht zusätzlich benötigt. Bei ungültigen Heizkurvenparametern wird eine normale Pumpenanforderung beendet; Sensorfehlernachlauf bleibt zentral behandelt.
+
+## Zuordnung und Frist normaler Mischerimpulse
+
+`startRegulatedMischerPulse()` merkt Startzeit und aktive Zuordnung eines normalen Impulses. `serviceRegulatedMischerPulse()` wird unabhängig vom Regelungszweig in jeder Hauptschleife aufgerufen. Er beendet den Impuls nach `MISCHER_DRIVE * 1000` Millisekunden oder bei fehlendem aktivem Heizkreis. Die Differenz wird mit 32-Bit-Arithmetik gebildet, damit ein Millisekundenüberlauf korrekt behandelt wird.
+
+`regulateMischerToTarget()` beendet normale Fahrten innerhalb der konfigurierten Ruhezone oder bei umgekehrter erforderlicher Richtung. Neue Impulse starten erst nach dem vorhandenen Wartezähler. `MischerAuf()`, `MischerZu()` und `MischerStop()` übernehmen beziehungsweise löschen die alte Impulszuordnung. Zustandswechsel nach Aus und Sensorfehlerfahrten löschen sie ebenfalls; dadurch beendet der normale Zeitdienst keine längere Sonderfahrt.
+
+## Boiler-Ladefreigabe und Webanzeige
+
+`SetOutPin()` prüft die normale Boileranforderung bei jedem Durchlauf gegen die aktuelle Kessel-Boiler-Differenz. Bei fehlerfreien Sensoren und Kesseltemperatur höchstens Boilertemperatur wird die Anforderung verworfen. Die nachgeschaltete bestehende Sensorfehler- und Pumpenschutzlogik bleibt erhalten.
+
+`vorlaufCalculationDisplay()` liefert den berechneten Vorlauf-Sollwert und die Differenz Ist minus Soll als getrennte Texte. Initiale HTML-Platzhalter und gemeinsame Webstatusfelder werden gleichermaßen bedient. Bei deaktivierter Berechnung, ungültigem Ergebnis oder erforderlichem Sensorfehler erscheinen Hinweise statt irreführender Zahlen. Die zusätzlichen Felder `vorlauf-soll` und `vorlauf-diff` werden über die vorhandene Webstatusabfrage aktualisiert; zusätzliche Browseranfragen sind nicht nötig.

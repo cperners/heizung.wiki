@@ -27,7 +27,7 @@ Diese beiden Einstellungen haben unterschiedliche Aufgaben.
 
 **Regelungsart** bestimmt, welche Temperatur für die Raumheizung maßgeblich ist:
 
-- **Manuell Raumtemperatur:** Raumregelung bleibt ausgewählt, unabhängig vom Kachelofenstatus.
+- **Manuell Raumtemperatur:** Die Raumtemperatur bestimmt den Heizbedarf, unabhängig vom Kachelofenstatus. In Automatikbetrieb und Nur Heizung regelt der Mischer während laufender Pumpe den Vorlauf nach Heizkurve. Ein gültiger Außenfühler ist dafür ebenfalls erforderlich.
 - **Manuell Außentemperatur:** Außenregelung bleibt ausgewählt, unabhängig vom Kachelofenstatus.
 - **Automatik:** Bei aktivem Kachelofen wird die Außenregelung verwendet; bei inaktivem Kachelofen die Raumregelung.
 
@@ -73,7 +73,7 @@ Zusätzlich erscheint **Differenz Kessel − Boiler** mit Vorzeichen und zwei Na
 
 ## Heizkurve auf der Webseite
 
-In der Vorlauf-Kachel stehen unter Temperatur und Mischersymbol die maximale Vorlauftemperatur und die Kurvensteilheit. Beide lassen sich in 0,1-Schritten ändern und gemeinsam mit **Vorlaufeinstellungen speichern** sichern. Vorlaufmaximum: 0 bis 100 °C; Kurvensteilheit: 0,1 bis 10, ohne Einheit.
+In der Vorlauf-Kachel stehen Messwert, berechneter Vorlauf-Sollwert und die Differenz Ist minus Soll. Die Differenz ist bei wärmerem Vorlauf positiv und bei kälterem negativ. Unter dem Mischersymbol stehen die Einstellungen für Vorlaufmaximum, Kurvensteilheit und Restwärmeziel. Beide lassen sich in 0,1-Schritten ändern und gemeinsam mit **Vorlaufeinstellungen speichern** sichern. Vorlaufmaximum: 0 bis 100 °C; Kurvensteilheit: 0,1 bis 10, ohne Einheit.
 
 Die Werte entsprechen den vorhandenen LCD-Einstellungen und wirken bei Außentemperaturregelung. Die bestehende Heizkurvenprüfung bleibt aktiv: Beispielsweise führt ein Vorlaufmaximum unter der gewünschten Raumtemperatur zu einer ungültigen Heizkurve und keiner daraus abgeleiteten Heizanforderung. Bei Speicherfehlern bleiben beide bisherigen Einstellungen aktiv.
 
@@ -123,10 +123,26 @@ WLAN-Netzwerkname und Signalstärke stehen jetzt in einer gemeinsamen Kachel und
 
 In der Systemdiagnose zeigt die Zeile OTA den zuletzt beobachteten Update-Zustand seit Neustart. Weitere Angaben liefert der lesende Geräte-Endpunkt `/ota-status`. Die Diagnose ist erst nach Installation der optimierten Firmware verfügbar und wird beim Neustart zurückgesetzt.
 
-## Raumregelung bei niedriger Kesseltemperatur
+## Kombinierte Raum- und Heizkurvenregelung
 
-In Automatik und Nur Heizung kann eine bereits laufende Heizungspumpe weiterhin Wärme liefern, auch wenn die bisherige Kesselfreigabe nicht mehr erfüllt ist. Es gibt keine neue Zwangsabschaltung allein wegen sinkender Kesseltemperatur.
+In **Automatikbetrieb** und **Nur Heizung** entscheidet bei Raumregelung weiterhin die Raumtemperatur über den Heizbedarf. Der aktuelle Tag-/Nacht-Sollwert und die bisherige Raum-Einschaltdifferenz bleiben erhalten. Während die Heizungspumpe läuft, regelt der Mischer den Vorlauf nach derselben Heizkurve wie bei Außenregelung, begrenzt durch das Vorlaufmaximum.
 
-Die Raumtemperaturprüfung bleibt aber wirksam: Erreicht ein gültiger Raum-Messwert den aktuellen Tag-/Nacht-Sollwert, wird die reguläre Pumpenanforderung beendet. Unterhalb des Sollwerts bleibt eine bereits laufende Pumpe angefordert. Eine ausgeschaltete Pumpe wird ohne Kesselfreigabe nicht neu gestartet. Sobald die Kesselfreigabe wieder erfüllt ist, gelten die vorhandene Raum-Einschaltdifferenz und die normale Raumregelung.
+Ein neuer Pumpenstart benötigt weiterhin die bisherige Kesselfreigabe. Eine laufende Pumpe wird nicht allein wegen Unterschreiten dieser Kesselfreigabe abgeschaltet: Bei weiterem Raumwärmebedarf bleiben Pumpenanforderung und Vorlaufregelung wirksam. Erreicht der Raum seinen Sollwert, endet die reguläre Pumpenanforderung und eine normale Mischerfahrt stoppt. Im Raum-Hystereseband bleibt der vorherige Pumpenzustand erhalten.
 
-Bei ungültigem oder nicht endlichem Raumwert wird keine neue Entscheidung über das Erreichen des Sollwerts getroffen; die zentrale Sensorfehlerbehandlung und ihr begrenzter Nachlauf bleiben aktiv. Pumpenschutzbewegung und Fehlernachlauf sind von der regulären Pumpenanforderung zu unterscheiden. Boilerladung und Heizkreis bleiben parallel möglich, ohne Boilervorrang. Außentemperaturregelung und Aus-/Restwärmebetrieb werden durch diese Korrektur nicht verändert.
+Für diese Kombination müssen **Kessel, Vorlauf, Außen und Raum** gültig gemessen werden. Bei einem zugeordneten Sensorfehler bleiben die bestehenden Fehlersperren und der begrenzte Nachlauf bereits laufender Pumpen aktiv. Ungültige Heizkurvenparameter erzeugen keine normale Pumpen- oder Mischeranforderung. Die gesonderte Mischerinitialisierung wird dadurch nicht zur normalen Heizkurvenfahrt.
+
+Der **Urlaubsbetrieb behält seinen bisherigen Sonderablauf**. Bei Aus bleibt die gesonderte Restwärmeregelung maßgeblich. Boiler und Heizkreis können weiterhin parallel arbeiten; es wurde kein Boilervorrang eingeführt.
+
+## Normale Mischerimpulse und Ruhezone
+
+Bei normaler Heizkurvenregelung gilt eine Ruhezone von standardmäßig **±0,5 °C** um den Vorlauf-Sollwert. Innerhalb einschließlich beider Grenzen bleiben beide normalen Stellrichtungen aus. Eine laufende normale Fahrt wird beim Eintritt in die Ruhezone oder einem erkannten Richtungswechsel beendet. Die Ruhezone ist in `config.h` über `MISCHER_RUHEZONE_GRAD` einstellbar.
+
+Ein normaler Impuls dauert höchstens fünf Sekunden. Die Hauptschleife prüft seine eigene Millisekundenfrist unabhängig vom Aufruf des Reglers und vom LCD-Zähler. Ist kein geregelter Heizkreis mehr aktiv, wird der normale Impuls ebenfalls gestoppt. Der vorhandene Abstand von 30 Sekunden zwischen normalen Impulsstarts bleibt bestehen.
+
+Initialisierung, Nur-Boiler-Schließfahrt, deren einmalige Nachfahrt, abschließende Aus-Schließfahrt und Sensorfehler-Auffahrt behalten ihre eigenen Abläufe und Zeitgrenzen. Ein direkter Sonderfahrtbefehl übernimmt die Ausgänge und löscht die Zuordnung zu einem alten normalen Impuls. Die Softwarefrist ist keine unabhängige Hardwareabschaltung bei vollständig blockierter Hauptschleife.
+
+## Boilerpumpe bei fehlender Temperaturdifferenz
+
+Die normale Ladepumpenanforderung wird nun bei jeder zentralen Ausgangsaktualisierung zurückgesetzt, wenn gültige Temperaturen zeigen, dass der Kessel **nicht wärmer als der Boiler** ist. Dies wirkt auch dann, wenn die übrige Boilerprüfung wegen fehlender Kesselfreigabe übersprungen wird. Damit bleibt ein alter Ladepumpenzustand in diesem Fall nicht unverändert eingeschaltet.
+
+Der vorhandene Sensorfehlernachlauf und die separate Pumpenschutzbewegung bleiben ausdrücklich bestehen. Eine tatsächliche Pumpenbewegung ist weiterhin nicht rückgemeldet; die Websymbole zeigen den geschalteten Ausgang.

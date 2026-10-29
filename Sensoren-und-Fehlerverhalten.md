@@ -39,7 +39,9 @@ Ohne Sensor startet diese Auffahrt auch nach einem Neustart. Öffnen bedeutet be
 | Ausgang | Zugeordnete Sensoren |
 |---|---|
 | Boilerpumpe | Kessel und Boiler |
-| Heizungspumpe | Kessel, Vorlauf und der zur wirksamen Raum-/Außenregelung passende Sensor |
+| Heizungspumpe bei kombinierter Raumregelung in Automatik/Nur Heizung | Kessel, Vorlauf, Außen und Raum |
+| Heizungspumpe bei Außenregelung oder Restwärme | Kessel, Vorlauf und Außen |
+| Heizungspumpe bei Urlaub | Kessel, Vorlauf und Raum |
 
 Bei einem zugeordneten Fehler laufen **nur bereits eingeschaltete Pumpen** bis zu zehn Minuten nach. Ausgeschaltete Pumpen bleiben aus. Nach Ablauf bleibt die betroffene Pumpe gesperrt. Gültige Messwerte geben die Regelung wieder frei.
 
@@ -62,3 +64,9 @@ In dieser Phase bleibt die vorhandene Vorlaufsensor-Fehlerreaktion aktiv: einmal
 Bei gültigem Kesselwert höchstens Restwärmeziel (Standard 35 °C, einstellbar 30–40 °C) endet die geregelte Wärmeabfuhr. Die anschließende zeitlich begrenzte Schließfahrt hat wie zuvor Vorrang vor normaler Initialisierung und Vorlaufsensor-Auffahrt; der Vorlaufsensor ist für diese bereits temperaturfreigegebene Schließfahrt keine zusätzliche Bedingung. Wird der Kessel erneut warm oder ungültig, wird die Schließfahrt abgebrochen und wieder der Restwärmepfad mit seinen Fehlerprüfungen verwendet.
 
 Die Zieltemperatur ist gespeichert, der Standard `MISCHER_AUS_KESSEL_MAX_TEMP` bleibt 35.0f. Die Schließdauer `MISCHER_AUS_ZUFAHRT_MINUTEN` bleibt zwei Minuten. Die Überwachung läuft in Software und ersetzt keine unabhängige Hardwareabschaltung. Details und Testgrenzen: [[Restwaermebetrieb]].
+
+## Grenzen der normalen Boiler- und Mischerregelung
+
+Die Boilerpumpe erhält im fehlerfreien normalen Ladebetrieb keine Anforderung bei Kesseltemperatur höchstens Boilertemperatur. Der vereinbarte begrenzte Fehlernachlauf und die Pumpenschutzbewegung sind davon getrennte Ausnahmen.
+
+Normale Mischerimpulse haben einen vom LCD-Zähler unabhängigen Zeitstopp und eine konfigurierbare Ruhezone von standardmäßig ±0,5 °C. Die Regelung stoppt normale Stellbewegungen, wenn kein aktiver Heizkreis mehr vorliegt. Sonderfahrten behalten ihre gesonderte Zuordnung und Fehlerreaktion. Ausgänge und echte Bewegung sind weiterhin nicht identisch.

@@ -128,3 +128,20 @@ Das ist von dem früheren IP-Ausfall nach dem Ausschalten zu trennen. Dessen Urs
 Die lokalen Tests in `tests/host/test_space_heating_gate.py` decken zusätzlich ab: laufende Pumpe bei weiterem Wärmebedarf bleibt angefordert, stehende Pumpe startet ohne Kesselfreigabe nicht, Erreichen beziehungsweise Überschreiten des Tag-/Nacht-Sollwerts beendet die Anforderung, im Hystereseband bleibt der bisherige Zustand erhalten, und ungültige/nicht endliche Messwerte lösen keine falsche Raumzielentscheidung aus. Build und lokale Prüfungen waren erfolgreich.
 
 Der Betreiber meldete nach dem Einspielen einen zunächst passenden Eindruck. Ein vollständig dokumentierter Gerätetest aller Grenzfälle steht noch aus. Am Gerät sind insbesondere Abschalten am Raum-Sollwert und Wiederanlauf bei erneuter Wärmeanforderung mit Kesselfreigabe zu prüfen.
+
+## Kombinierte Raumregelung, Mischerimpulse und Boilerprüfung
+
+Aktuell lokal geprüft sind:
+
+- Raumwärmebedarf mit erlaubtem/gesperrtem Pumpenneustart, Weiterbetrieb bei kaltem Kessel, Tag-/Nacht-Sollwert, Hystereseband, Pumpenstopp und normale Mischerabschaltung am Raum-Sollwert.
+- Vorlaufregelung bei Raumwärmebedarf mit gültigem Außenfühler, notwendige Sensorzuordnung und Unterdrückung normaler Anforderungen bei ungültiger Kurve.
+- Normale Mischerfrist vor/bei fünf Sekunden ohne LCD-Ticks, beide Ruhezonengrenzen und exakter Sollwert, frühes Stoppen bei Sollwerteintritt/Richtungswechsel sowie 32-Bit-Zeitüberlauf.
+- Getrennte Initialisierungs-, Aus-, Nur-Boiler- und Sensorfehlerfahrten: Der normale Impulsdienst verkürzt ihre längere Fahrzeit nicht.
+- Boilerpumpenanforderung bei negativem beziehungsweise gleichem Kessel-Boiler-Temperaturverhältnis, auch ohne erneuten Aufruf der Ladeprüfung; der vereinbarte Fehlernachlauf bleibt erhalten.
+- Berechnete Vorlaufanzeige und Differenzvorzeichen sowie Hinweise bei inaktivem/ungültigem Zustand; Web-JavaScript und vollständige Platzhalterliste.
+
+Die lokalen Prüffälle verwenden tatsächliche Quellfunktionen mit simulierten Sensoren, Zeit und Ausgängen. Sie beweisen keine optimale Abstimmung des Mischermotors auf die reale Hydraulik. Die fünf Sekunden Fahrzeit und der 30-Sekunden-Abstand bleiben vorhandene Parameter; ihre optimale Einstellung erfordert reale Stellzeit und Temperaturverläufe.
+
+Zusätzlich zu den bisherigen Hosttests: `python3 tests/host/test_mixer_pulses.py` und `python3 tests/host/test_vorlauf_display.py`.
+
+Nach Upload noch am Gerät prüfen: Pumpenstart mit Kesselfreigabe bei Raumwärmebedarf, Vorlaufnachführung, Ruhe am Sollwert, Pumpen- und Mischerstopp bei erreichtem Raum-Sollwert, Verhalten beim Wechsel der Regelungsart und Ende der normalen Boilerladung bei nicht positivem Temperaturunterschied. Die neuesten kombinierten Funktionen sind noch nicht vollständig am Gerät bestätigt.
