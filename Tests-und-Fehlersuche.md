@@ -122,3 +122,9 @@ Am Gerät zusätzlich prüfen: Referenztemperatur beim ersten Fahrtende notieren
 Beim manuellen Neustart von ioBroker wurde auf dem Heizungs-Steuerthema `setheizung` beobachtet. Nach Deaktivieren von **Eigene States beim Verbinden publizieren** im MQTT-Client-Adapter blieb die Heizung bei wiederholtem Neustart in Aus und es kam kein neuer Steuerbefehl. Dies bestätigt die Start-Veröffentlichung für den beobachteten Fall. Die Option betrifft alle eigenen States der betreffenden Adapterinstanz; normale spätere Aktualisierungen bleiben möglich. Der nächste reguläre Proxmox-Backup-Lauf war noch zu beobachten.
 
 Das ist von dem früheren IP-Ausfall nach dem Ausschalten zu trennen. Dessen Ursache ist nicht abschließend bewiesen. Die ergänzte WLAN-Korrektur und Wiederanlaufdiagnose liefern Gegenmaßnahmen und weitere Messwerte, aber keinen nachträglichen Absturzbeweis.
+
+## Raumzielprüfung bei kaltem Kessel
+
+Die lokalen Tests in `tests/host/test_space_heating_gate.py` decken zusätzlich ab: laufende Pumpe bei weiterem Wärmebedarf bleibt angefordert, stehende Pumpe startet ohne Kesselfreigabe nicht, Erreichen beziehungsweise Überschreiten des Tag-/Nacht-Sollwerts beendet die Anforderung, im Hystereseband bleibt der bisherige Zustand erhalten, und ungültige/nicht endliche Messwerte lösen keine falsche Raumzielentscheidung aus. Build und lokale Prüfungen waren erfolgreich.
+
+Der Betreiber meldete nach dem Einspielen einen zunächst passenden Eindruck. Ein vollständig dokumentierter Gerätetest aller Grenzfälle steht noch aus. Am Gerät sind insbesondere Abschalten am Raum-Sollwert und Wiederanlauf bei erneuter Wärmeanforderung mit Kesselfreigabe zu prüfen.

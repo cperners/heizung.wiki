@@ -99,7 +99,7 @@ Die Webseite zeigt **AUS / RESTWAERME** und **RESTWAERME / HEIZKURVE**. Die Heiz
 
 ## Heizkreisfreigabe bei Außentemperaturregelung
 
-In Automatik und Nur Heizung wird der Heizkreis bei Außentemperaturregelung unabhängig von der bisherigen Boiler-Kesselfreigabe behandelt. Bei gültigen Sensoren und gültiger Heizkurve ist die Freigabe ab 30 °C Kesseltemperatur möglich. Darunter werden die reguläre Pumpenanforderung beendet und normale Mischerbewegungen gestoppt; die gesonderte Initialisierung und Sensorfehlerbehandlung bleiben bestehen. Die Boilerfreigabe und Raumregelung behalten ihren bisherigen Ablauf.
+In Automatik und Nur Heizung wird der Heizkreis bei Außentemperaturregelung unabhängig von der bisherigen Boiler-Kesselfreigabe behandelt. Bei gültigen Sensoren und gültiger Heizkurve ist die Freigabe ab 30 °C Kesseltemperatur möglich. Darunter werden die reguläre Pumpenanforderung beendet und normale Mischerbewegungen gestoppt; die gesonderte Initialisierung und Sensorfehlerbehandlung bleiben bestehen. Die Boilerfreigabe bleibt unverändert. In der Raumregelung gilt die unten beschriebene Trennung zwischen neuem Pumpenstart und Abschalten am Raum-Sollwert.
 
 Diese 30-Grad-Heizkreisgrenze und die einstellbare Restwärme-Zieltemperatur von standardmäßig 35 °C sind unterschiedliche Parameter. Die erste gilt im Heizbetrieb, die zweite für die Wärmeabfuhr in Aus.
 
@@ -122,3 +122,11 @@ WLAN-Netzwerkname und Signalstärke stehen jetzt in einer gemeinsamen Kachel und
 ## OTA-Status
 
 In der Systemdiagnose zeigt die Zeile OTA den zuletzt beobachteten Update-Zustand seit Neustart. Weitere Angaben liefert der lesende Geräte-Endpunkt `/ota-status`. Die Diagnose ist erst nach Installation der optimierten Firmware verfügbar und wird beim Neustart zurückgesetzt.
+
+## Raumregelung bei niedriger Kesseltemperatur
+
+In Automatik und Nur Heizung kann eine bereits laufende Heizungspumpe weiterhin Wärme liefern, auch wenn die bisherige Kesselfreigabe nicht mehr erfüllt ist. Es gibt keine neue Zwangsabschaltung allein wegen sinkender Kesseltemperatur.
+
+Die Raumtemperaturprüfung bleibt aber wirksam: Erreicht ein gültiger Raum-Messwert den aktuellen Tag-/Nacht-Sollwert, wird die reguläre Pumpenanforderung beendet. Unterhalb des Sollwerts bleibt eine bereits laufende Pumpe angefordert. Eine ausgeschaltete Pumpe wird ohne Kesselfreigabe nicht neu gestartet. Sobald die Kesselfreigabe wieder erfüllt ist, gelten die vorhandene Raum-Einschaltdifferenz und die normale Raumregelung.
+
+Bei ungültigem oder nicht endlichem Raumwert wird keine neue Entscheidung über das Erreichen des Sollwerts getroffen; die zentrale Sensorfehlerbehandlung und ihr begrenzter Nachlauf bleiben aktiv. Pumpenschutzbewegung und Fehlernachlauf sind von der regulären Pumpenanforderung zu unterscheiden. Boilerladung und Heizkreis bleiben parallel möglich, ohne Boilervorrang. Außentemperaturregelung und Aus-/Restwärmebetrieb werden durch diese Korrektur nicht verändert.

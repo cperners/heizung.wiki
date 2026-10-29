@@ -1,1 +1,1 @@
-ESP32-Heizungssteuerung · Quellcodebasis `0f8ea93` · Gerätetest der neuen Restwärmefunktion offen
+ESP32-Heizungssteuerung · Quellcodebasis `f17891f` · Gerätetest der neuen Restwärmefunktion offen

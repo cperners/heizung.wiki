@@ -1,6 +1,6 @@
 # ESP32-Heizungssteuerung
 
-Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `0f8ea93` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `f17891f` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
 
 Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
 
@@ -40,3 +40,5 @@ Die Temperatur-Kacheln enthalten die zugehörigen Ausgangssymbole. Boiler-Sollte
 ## Aktueller Funktionsstand
 
 Neu ist die geregelte Restwärmeabfuhr in Aus mit Brennersperre und gespeicherter Zieltemperatur von 30 bis 40 °C (Standard 35 °C). Hinzu kommen die getrennte 30-Grad-Heizkreisfreigabe bei Außentemperaturregelung, 21 Minuten Gültigkeit für Kachelofenmeldungen sowie die WLAN-/Neustartdiagnose. Die neue Restwärmefunktion ist lokal gebaut und geprüft, der vollständige Gerätetest steht aus. Siehe [[Restwaermebetrieb]].
+
+Die Raumregelung prüft nun auch bei fehlender Kesselfreigabe, ob ein gültiger Raumwert den Sollwert erreicht hat. Dies kann eine laufende Pumpenanforderung beenden, ohne eine zusätzliche Abschaltung allein wegen niedriger Kesseltemperatur einzuführen. Ein neuer Start benötigt weiterhin die bisherige Kesselfreigabe. Der Parallelbetrieb bleibt erhalten; Details auf [[Bedienung]].

@@ -96,3 +96,7 @@ Die Adresse `EEADDRESS_RESTWAERME_ZIEL` liegt bei 172; ein Float passt damit in 
 Ein erfolgreicher IP-Bezug löscht den ausstehenden WLAN-Wiederverbindungsauftrag. Ein verspäteter Auftrag trennt keine bereits erholte Verbindung. Verbindungsaufrufe erfolgen in der Hauptschleife; Versuche haben mindestens 15 Sekunden Abstand und bleiben auch nach ausbleibenden Treiberevents möglich.
 
 Die Diagnose zählt WLAN-Abbrüche und Wiederanlaufversuche und protokolliert den letzten Abbruchgrund. Die Watchdog-Einrichtung erfasst Rückgabewerte und den tatsächlichen Registrierungsstatus; der konfigurierte Timeout bleibt 200 Sekunden. RTC-Speicher hält eine zuletzt markierte grobe Programmphase für geeignete Software-/Watchdog-Neustarts vor, nicht zuverlässig nach vollständigem Stromausfall. Sie ist kein Stacktrace und kein Beweis für die Fehlerursache. Webstatus und MQTT enthalten diese Angaben.
+
+## Raum-Sollwert unterhalb der Kesselfreigabe
+
+`controlSpaceHeating()` unterscheidet bei Raumregelung zwei Wege. Mit Kesselfreigabe wird unverändert `chckRoom()` ausgeführt. Ohne Freigabe wird kein neuer Pumpenstart ausgelöst; ein gültiger, endlicher Raumwert am oder über dem aktuellen Sollwert setzt die Pumpenanforderung jedoch zurück. Ohne Raumwärmebedarf beziehungsweise bei deaktiviertem Raumheizen kann die Anforderung ebenfalls enden. Anschließend werden die zentralen Ausgangs- und Sensorfehlerregeln angewendet. Die Boilerregelung wird unabhängig weiter behandelt; es wurde kein Lade-Vorrang ergänzt.
