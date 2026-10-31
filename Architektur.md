@@ -28,7 +28,7 @@ Die Darstellung vereinfacht den Ablauf. Netzwerk-Callbacks und NTP-Diagnose habe
 | `src/diagnostics/cpu_load.cpp` | Grobe CPU-Schätzung je Kern |
 | `src/ntp_diagnostics/ntp_diagnostics.cpp` | Separate NTP-Diagnose |
 
-Die Dateien unter `src/firmware/` sind `.inc`-Implementierungsabschnitte: `shared_state`, `runtime_support`, `setup`, `loop`, `web_status`, `web_handlers`, `network`, `mqtt`, `clock`, `uptime`, `sensor_reading`, `sensor_bus`, `heating`, `mixer`, `lcd_menu`, `lcd_display` und `serial_console`.
+Die Dateien unter `src/firmware/` sind `.inc`-Implementierungsabschnitte: `shared_state`, `runtime_support`, `web_access`, `wifi_settings`, `mqtt_settings`, `setup`, `loop`, `web_status`, `web_handlers`, `network`, `mqtt`, `clock`, `uptime`, `sensor_reading`, `sensor_bus`, `heating`, `mixer`, `lcd_menu`, `lcd_display` und `serial_console`.
 
 Sie werden in derselben Übersetzungseinheit eingebunden und teilen weiterhin globale Variablen. Die Struktur trennt Zuständigkeiten sichtbar, ist aber noch keine vollständig unabhängige Modularchitektur. `.inc`-Dateien dürfen nicht einfach zusätzlich als `.cpp` kompiliert werden.
 
@@ -71,7 +71,7 @@ Der Kachelofen-Timeout ist aktuell noch als 21-Minuten-Konstante in `shared_stat
 
 ## Optimierung von Webausgabe und MQTT
 
-`web_page_response.inc` erzeugt eine Antwort mit festgehaltenen Platzhalterwerten. `src/web/template_stream.h` liefert die rund 23 KB große HTML-Vorlage abschnittsweise aus. Es werden ausschließlich bekannte Tokens ersetzt; Prozentzeichen in CSS, JavaScript und Werten bleiben erhalten. Eine vollständige HTML-String-Kopie pro Anfrage entfällt.
+`web_page_response.inc` erzeugt eine Antwort mit festgehaltenen Platzhalterwerten. `src/web/template_stream.h` liefert die HTML-Vorlage abschnittsweise aus. Es werden ausschließlich bekannte Tokens ersetzt; Prozentzeichen in CSS, JavaScript und Werten bleiben erhalten. Eine vollständige HTML-String-Kopie pro Anfrage entfällt.
 
 Webstatus und MQTT behalten ihre JSON-Dokumente und Variant-Speicherpools zwischen Zyklen. Bei einem Allokationsfehler wird das jeweilige Dokument zur Erholung zurückgesetzt. Das verringert Speicherbewegungen, ist aber kein Beweis, dass die Langzeitverzögerung behoben ist. Die dauerhaft gehaltenen Pools verändern die Speicher-Ausgangswerte gegenüber der Vorversion.
 
@@ -114,3 +114,25 @@ Die Diagnose zählt WLAN-Abbrüche und Wiederanlaufversuche und protokolliert de
 `SetOutPin()` prüft die normale Boileranforderung bei jedem Durchlauf gegen die aktuelle Kessel-Boiler-Differenz. Bei fehlerfreien Sensoren und Kesseltemperatur höchstens Boilertemperatur wird die Anforderung verworfen. Die nachgeschaltete bestehende Sensorfehler- und Pumpenschutzlogik bleibt erhalten.
 
 `vorlaufCalculationDisplay()` liefert den berechneten Vorlauf-Sollwert und die Differenz Ist minus Soll als getrennte Texte. Initiale HTML-Platzhalter und gemeinsame Webstatusfelder werden gleichermaßen bedient. Bei deaktivierter Berechnung, ungültigem Ergebnis oder erforderlichem Sensorfehler erscheinen Hinweise statt irreführender Zahlen. Die zusätzlichen Felder `vorlauf-soll` und `vorlauf-diff` werden über die vorhandene Webstatusabfrage aktualisiert; zusätzliche Browseranfragen sind nicht nötig.
+
+## Web-Anmeldung und gespeicherte Netzwerkprofile
+
+`web_access.inc` verwaltet vier RAM-Sitzungen und die Passwortänderung. Schreibende
+Web-Routen prüfen einen Sitzungsschlüssel; die HTML-Sperre ist nur die zusätzliche
+Bedienungsebene. Login und Auftragsübergaben laufen im Web-Callback; NVS-Speicherung
+und Übernahme des Passworts erfolgen in der Hauptschleife. Das unveröffentlichte
+Anfangspasswort ist nach Speicherung nicht mehr maßgeblich. Alte 9-Byte-Passwortdatensätze
+werden in die erweiterte Kapazität übernommen.
+
+`wifi_settings.inc` und `mqtt_settings.inc` besitzen getrennte Preferences-Namensräume.
+WLAN-Daten werden erst nach stabiler Verbindung, MQTT-Daten nach erfolgreicher
+Broker-Verbindung als vollständiger Datensatz gespeichert. Fehler führen zur
+bisherigen Konfiguration zurück. MQTT-Callbacks verwenden eine konsistente Momentaufnahme
+der Empfangsthemen; während des Wechsels werden Befehle verworfen. Eine Themengeneration
+löst die erneute Veröffentlichung unveränderter Sensor-/Sperrstatuswerte aus.
+
+Die neue MQTT-Datensatzversion ergänzt optionale Zugangsdaten und liest weiterhin
+die vorherige Version ohne diese Felder. Passwörter werden nicht an den Browser
+zurückgesendet. NVS-Verschlüsselung wird durch diese Funktion nicht eingerichtet.
+Der Zugriffsschutz erstreckt sich ausdrücklich nicht auf ElegantOTA. Details:
+[[Anmeldung-und-Netzwerk]].

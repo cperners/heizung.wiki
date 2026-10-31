@@ -145,3 +145,37 @@ Die lokalen Prüffälle verwenden tatsächliche Quellfunktionen mit simulierten 
 Zusätzlich zu den bisherigen Hosttests: `python3 tests/host/test_mixer_pulses.py` und `python3 tests/host/test_vorlauf_display.py`.
 
 Nach Upload noch am Gerät prüfen: Pumpenstart mit Kesselfreigabe bei Raumwärmebedarf, Vorlaufnachführung, Ruhe am Sollwert, Pumpen- und Mischerstopp bei erreichtem Raum-Sollwert, Verhalten beim Wechsel der Regelungsart und Ende der normalen Boilerladung bei nicht positivem Temperaturunterschied. Die neuesten kombinierten Funktionen sind noch nicht vollständig am Gerät bestätigt.
+
+## Anmeldung, WLAN, MQTT und offener Update-Zugang
+
+Am Gerät vom Betreiber bestätigt:
+
+- Änderung des Web-Anmeldepassworts und anschließende Anmeldung.
+- Zugriff auf die ausdrücklich wieder ungesperrte Update-Seite.
+
+Lokal geprüft sind außerdem Zugriff ohne/mit Sitzung, Abmeldung und Ablauf nach 15
+Minuten, Timerüberlauf, Passwort-Speicherfehler, alte achtstellige Datensätze,
+Anmeldung und Speicherung bei 64 Bytes sowie Ablehnung bei 65 Bytes. Die Eingabesperre
+und die freien Umschalter wurden mit einer DOM-Simulation geprüft. Diese Prüfung ist
+kein vollständiger realer Browsertest.
+
+Die WLAN-/MQTT-Tests verwenden die tatsächlichen Quellfunktionen mit simulierten
+HTTP-, Treiber- und NVS-Schnittstellen. Sie decken den stabilen WLAN-Verbindungstest,
+Rückfall, Neustart mit alten gespeicherten Daten, optionale Broker-Anmeldung, bewusste
+anonyme Verbindung, Passwortbeibehaltung, ungültige Eingaben, Datensatzmigration und
+Rückfall aller MQTT-Werte bei fehlender Verbindung oder Speicherfehler ab. Alte
+Steuerthemen werden nach Wechsel nicht mehr angenommen.
+
+Ausführung im Projektordner:
+
+```sh
+python3 tests/host/test_web_access.py
+node tests/host/test_web_access_ui.js
+```
+
+Noch am Gerät zu dokumentieren: lange Passwörter einschließlich Neustart,
+WLAN-Wechsel mit neuer IP und bewusst falschen Daten, MQTT-Wechsel mit/ohne gültige
+Broker-Anmeldung, Bestätigung der neuen Themen und erneuter Kachelofen-Empfang.
+Die Heizungsprüfungen der vorherigen Version bleiben weiterhin relevant.
+Die frühere Ablehnung des geänderten Passworts an der OTA-Anmeldung bleibt als Ursache
+offen; der aktuelle Stand nimmt den Update-Zugang bewusst vom Schutz aus.

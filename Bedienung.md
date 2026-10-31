@@ -2,6 +2,11 @@
 
 ## Weboberfläche
 
+Messwerte und Sollwerte bleiben ohne Anmeldung sichtbar. **Regelung** und **Betriebsart**
+bleiben frei bedienbar; die übrigen Web-Einstellungen lassen sich erst nach Anmeldung
+ändern und speichern. Passwortänderung, WLAN und MQTT stehen im geschützten Bereich.
+Die Update-Seite ist ausdrücklich ausgenommen. Details: [[Anmeldung-und-Netzwerk]].
+
 Die Kopfzeile zeigt Gerätename, Laufzeit seit Neustart, eine grobe CPU-Schätzung für beide Kerne sowie Datum und Uhrzeit. Auf schmalen Displays darf die Kopfzeile umbrechen. Laufzeit und CPU-Schätzung sind hellgelb dargestellt.
 
 Die erste Kartenreihe enthält die fünf direkt angeschlossenen Temperaturfühler. Weitere Karten zeigen Gasverbrauch, Regelungsart, Betriebsart und NTP-Server. Die separate Ausgangsstatus-Kachel ist entfallen. Wunschraumtemperaturen und Kachelofenfunktionen stehen gemeinsam in einer weiteren Reihe.

@@ -2,7 +2,14 @@
 
 ## Verbindung und Themenpräfix
 
-Broker, Port, Benutzername, Passwort, Client-ID und Themenpräfix stehen in der lokalen `src/secrets.h`. Diese Datei wird nicht veröffentlicht. Test- und Produktionsgerät benötigen passende, getrennte Konfigurationen.
+Die anfänglichen Vorgaben für Broker, Port, Benutzername, Passwort, Client-ID und
+Themenpräfix stehen in der lokalen `src/secrets.h`. Diese Datei wird nicht veröffentlicht.
+**Server, Port, gemeinsamer Basispfad und optionale Broker-Zugangsdaten lassen sich
+nach Web-Anmeldung ändern** und bleiben nach erfolgreichem Test gespeichert. Ein
+gespeicherter Datensatz hat beim Start Vorrang; die Client-ID bleibt eine lokale
+Firmware-Vorgabe. Beide Zugangsdaten leer bedeutet Verbindung ohne Broker-Anmeldung.
+Details zu Beibehalten, Migration und Rückfall: [[Anmeldung-und-Netzwerk]]. Test- und
+Produktionsgerät benötigen weiterhin getrennte Gerätekennungen und passende Themen.
 
 Im Folgenden bezeichnet **P** das konfigurierte Präfix einschließlich abschließendem Schrägstrich. Im produktiven Aufbau wird `/SmartHome/Keller/Heizung/` verwendet. Groß-/Kleinschreibung und der führende Schrägstrich gehören zum Thema.
 

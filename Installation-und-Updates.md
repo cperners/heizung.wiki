@@ -3,7 +3,8 @@
 ## Konfigurationsdateien
 
 - `src/config.h`: Pins, Zeitkonstanten, Fühleroffsets, NTP-Server und weitere Einstellungen.
-- `src/secrets.h`: WLAN- und MQTT-Verbindungseinstellungen, lokal und vom Git-Upload ausgeschlossen.
+- `src/secrets.h`: anfängliche WLAN-, MQTT- und Web-Zugangsdaten, lokal und vom Git-Upload ausgeschlossen.
+- Auf dem Gerät gespeicherte Web-Passwörter und Netzwerkdaten haben beim Start Vorrang vor den Firmware-Vorgaben.
 - `src/secrets.example.h`: Vorlage ohne echte Zugangsdaten.
 - `platformio.ini`: Board, Framework und Bibliotheken.
 
@@ -29,11 +30,21 @@ Zugangsdaten werden in die Firmware kompiliert. Deshalb gehören auch produktive
 2. Bekannte funktionierende Firmware für einen Rückweg aufbewahren.
 3. Einstellungen dokumentieren, etwa über LCD-Fotos. Die Firmwaredatei ist keine Sicherung der aktuellen Geräteeinstellungen.
 4. Neu bauen und den erfolgreichen Abschluss prüfen.
-5. Die Update-Seite des Geräts unter `/update` öffnen und die passende BIN-Datei einspielen.
+5. Die Update-Seite des Geräts unter `/update` öffnen und die passende BIN-Datei einspielen. Der aktuelle Stand schützt diesen Update-Zugang auf ausdrücklichen Wunsch nicht mit einem Passwort.
 6. Neustart abwarten, Webseite neu laden und Fühler, Betriebsart, Regelungsart und Ausgangszustände prüfen.
 7. Gespeicherte Einstellungen mit der Sicherung vergleichen.
 
 Die Update-Seite dient zum Einspielen; eine vollständige Sicherung von Flash und Einstellungen ist darüber nicht implementiert. Ein Rückweg setzt voraus, dass das Gerät und seine Update-Seite noch erreichbar sind. Bei einem nicht startenden oder nicht erreichbaren Gerät reicht eine vorhandene alte BIN-Datei allein nicht für eine Fernwiederherstellung.
+
+## Web-Anmeldung und Netzwerkänderungen
+
+Die Web-Anmeldung schützt die Einstellungsformulare mit Ausnahme von Regelung und
+Betriebsart. Der Update-Zugang bleibt davon unabhängig offen; ein Passwortwechsel
+aktiviert dort keine Anmeldung. Somit kann ein Gerät mit Netz-Zugriff auch ein Update
+anstoßen. Bereits gespeicherte Passwörter bleiben beim Upgrade auf bis zu 64 UTF-8-Bytes
+zulässige Anmeldepasswörter erhalten. WLAN und MQTT werden nach erfolgreichem Verbindungstest
+in Preferences/NVS gesichert. Bedienung, optionale Broker-Zugangsdaten und Rückfall:
+[[Anmeldung-und-Netzwerk]].
 
 ## Netzwerkzeit
 

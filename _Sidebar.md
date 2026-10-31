@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Bedienung]]
+- [[Anmeldung-und-Netzwerk]]
 - [[Urlaubsbetrieb]]
 - [[Restwaermebetrieb]]
 - [[MQTT]]
@@ -9,3 +10,4 @@
 - [[Installation-und-Updates]]
 - [[Architektur]]
 - [[Tests-und-Fehlersuche]]
+- [[Docmost-Import]]

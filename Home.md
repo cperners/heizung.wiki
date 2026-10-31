@@ -1,11 +1,12 @@
 # ESP32-Heizungssteuerung
 
-Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `4ccf22b` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation wurde mit dem Quellcode des Commits `f9b9a41` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
 
 Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
 
 ## Inhalt
 
+- [[Anmeldung-und-Netzwerk]]: geschützte Einstellungen, Passwortänderung, WLAN, MQTT und offener Update-Zugang.
 - [[Bedienung]]: Weboberfläche, Regelungsarten, Betriebsarten und Einstellungen.
 - [[Restwaermebetrieb]]: Geregelte Wärmeabfuhr in Aus, Zieltemperatur und Testablauf.
 - [[Urlaubsbetrieb]]: Durchgehende Raumtemperatur, Boiler aus und MQTT-Bedienung.
@@ -48,3 +49,22 @@ Die Raumregelung prüft nun auch bei fehlender Kesselfreigabe, ob ein gültiger 
 In Automatik und Nur Heizung bestimmt bei Raumregelung die Raumtemperatur weiterhin den Bedarf. Während die Pumpe läuft, regelt der Mischer den Vorlauf nach Heizkurve. Ein gültiger Außenfühler ist nun auch für diese Kombination erforderlich. Neue Pumpenstarts bleiben an die bisherige Kesselfreigabe gebunden. Der Parallelbetrieb mit dem Boiler bleibt erhalten.
 
 Normale Mischerimpulse haben jetzt eine unabhängige Zeitfrist und eine Ruhezone von ±0,5 °C. Die Vorlauf-Kachel zeigt Sollwert und Ist-Soll-Differenz. Die normale Boilerladung wird bei Kesseltemperatur höchstens Boilertemperatur auch dann unterbrochen, wenn die übrige Ladeprüfung übersprungen wird. Die lokalen Tests und der Build waren erfolgreich; der vollständige Gerätetest dieser Ergänzungen ist offen.
+
+## Anmeldung und Netzwerk auf der Webseite
+
+Alle Werte bleiben sichtbar; Regelung und Betriebsart frei bedienbar. Die übrigen
+Web-Einstellungen benötigen eine Anmeldung. Gespeicherte Anmeldepasswörter können
+bis 64 UTF-8-Bytes lang sein. WLAN sowie MQTT-Server, Port, Basispfad und optionale
+Broker-Zugangsdaten lassen sich nach Anmeldung testen und speichern. Bei Fehlern
+wird die bisherige Konfiguration wieder verwendet. Die Update-Seite und der Upload
+bleiben auf ausdrücklichen Wunsch ohne Anmeldung erreichbar.
+
+Die Passwortänderung und der offene Update-Zugang sind am Gerät bestätigt. Weitere
+Netzwerk- und Passwortgrenzfälle sind lokal geprüft, aber noch nicht vollständig am
+Gerät dokumentiert. Details: [[Anmeldung-und-Netzwerk]].
+
+## Markdown für Docmost
+
+Die vollständige Projektdokumentation steht zusätzlich als zusammenhängende Markdown-Datei
+und als ZIP mit zehn einzelnen Markdown-Kapiteln bereit. Eine Import-Anleitung liegt bei.
+Siehe [[Docmost-Import]].
