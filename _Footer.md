@@ -1,1 +1,1 @@
-ESP32-Heizungssteuerung · Quellcodebasis `f9b9a41` · Passwortänderung und offener Update-Zugang am Gerät bestätigt; weitere Grenz- und Netzwerktests offen
+ESP32-Heizungssteuerung · Quellcodebasis `4b77fc9` · MQTT-Schaltereignisse und Heizkurvengrafik lokal geprüft; Temperaturskala und weitere Gerätetests offen

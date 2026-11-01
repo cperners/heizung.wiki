@@ -151,3 +151,10 @@ Initialisierung, Nur-Boiler-Schließfahrt, deren einmalige Nachfahrt, abschließ
 Die normale Ladepumpenanforderung wird nun bei jeder zentralen Ausgangsaktualisierung zurückgesetzt, wenn gültige Temperaturen zeigen, dass der Kessel **nicht wärmer als der Boiler** ist. Dies wirkt auch dann, wenn die übrige Boilerprüfung wegen fehlender Kesselfreigabe übersprungen wird. Damit bleibt ein alter Ladepumpenzustand in diesem Fall nicht unverändert eingeschaltet.
 
 Der vorhandene Sensorfehlernachlauf und die separate Pumpenschutzbewegung bleiben ausdrücklich bestehen. Eine tatsächliche Pumpenbewegung ist weiterhin nicht rückgemeldet; die Websymbole zeigen den geschalteten Ausgang.
+
+## Eigene Kachel Heizkurve
+
+Unter den Temperaturkacheln zeigt eine breite eigene Kachel die gespeicherte
+Heizkurve und aktuelle Soll-/Istpunkte. Sie ist ohne Anmeldung sichtbar.
+Bei Aus bleibt die Vorschau anhand der Tag-/Nacht-Einstellung sichtbar; ein
+aktiver Sollwert wird dadurch nicht vorgetaeuscht. Details: [[Heizkurve]].

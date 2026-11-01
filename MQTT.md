@@ -155,3 +155,9 @@ Die farbige Differenzanzeige Kessel minus Boiler ist eine Webanzeige und fügt k
 | `recovery.watchdogTimeoutSeconds` | Konfigurierte Watchdogfrist, derzeit 200 Sekunden |
 
 Die Restwärmefunktion setzt die Betriebsart nicht auf Automatik: Sie bleibt Aus. Die normale Moduswahl in `atRegelung` wird ebenfalls nicht überschrieben. Die Restwärmeregelung verwendet unabhängig davon die Heizkurve. Es wurde kein neuer MQTT-Befehl für die Restwärme-Zieltemperatur ergänzt. Das Statusintervall bleibt ungefähr zehn Sekunden.
+
+## Schaltprotokoll fuer externe Analyse
+
+Neben JDATA gibt es nun ein nicht retained gesendetes Ereignisthema fuer jeden
+GPIO-Wechsel aller fuenf Ausgaenge, mit Erfassungszeit, Startkennung und Sequenz.
+Format, Puffergrenzen und die Node-RED-Funktion mit fuenf Ausgaengen: [[MQTT-Schaltereignisse]].

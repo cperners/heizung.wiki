@@ -179,3 +179,25 @@ Broker-Anmeldung, Bestätigung der neuen Themen und erneuter Kachelofen-Empfang.
 Die Heizungsprüfungen der vorherigen Version bleiben weiterhin relevant.
 Die frühere Ablehnung des geänderten Passworts an der OTA-Anmeldung bleibt als Ursache
 offen; der aktuelle Stand nimmt den Update-Zugang bewusst vom Schutz aus.
+
+## Schaltmeldungen und eigene Heizkurvenkachel
+
+Lokal erfolgreich: kurze GPIO-Impulse, alle fuenf Ausgaenge, QoS-ACKs,
+Verbindungswiederholung, Pufferueberlauf und Zeitstempel; Kurvenform,
+schmale/breite Darstellung, inaktive oder ungueltige Daten und Vorschau bei Aus.
+
+```sh
+python3 tests/host/test_relay_events.py
+python3 tests/host/test_vorlauf_display.py
+node tests/host/test_heating_curve_ui.js
+```
+
+Node-RED wurde auf Ausgabe aller fuenf Werte pro Ereignismeldung gestellt;
+die erste Sichtpruefung wurde als passend rueckgemeldet. Vollstaendiger
+Gerate-/Langzeittest des Ereignisprotokolls bleibt offen.
+
+Die erste Grafik zeigte im Modus Aus ungueltige Parameter: der interne
+Raum-Sollwert ist dort null. Die neue, lokal gepruefte Vorschau verwendet
+die Tag-/Nacht-Einstellung, ohne die Heizungsregelung zu aendern.
+Die eigene breite Kachel und diese Korrektur sind noch am ESP32/iPhone
+zu bestaetigen. Details: [[MQTT-Schaltereignisse]] und [[Heizkurve]].

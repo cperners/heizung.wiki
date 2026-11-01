@@ -136,3 +136,15 @@ die vorherige Version ohne diese Felder. Passwörter werden nicht an den Browser
 zurückgesendet. NVS-Verschlüsselung wird durch diese Funktion nicht eingerichtet.
 Der Zugriffsschutz erstreckt sich ausdrücklich nicht auf ElegantOTA. Details:
 [[Anmeldung-und-Netzwerk]].
+
+## Ausgangsereignisse und Heizkurvengrafik
+
+`src/firmware/relay_events.inc` erfasst die gemeinsamen GPIO-Schreibwege,
+puffert bis zu 128 Ereignismeldungen und versendet hoechstens eine unbestaetigte
+Meldung. MQTT-Callbacks uebergeben nur ACK-/Verbindungsmarker. Die bestehende
+Ausgangs- und Regelungsentscheidung bleibt unveraendert.
+
+`src/firmware/web_status.inc` liefert das numerische Modell `heatingCurve`;
+`src/web/page.cpp` zeichnet daraus die SVG-Grafik ohne externe Bibliothek und
+ohne zusaetzliche HTTP-Abfrage. `heatingCurveDisplayRoom()` verwendet fuer
+inaktive Kurven die Tag-/Nacht-Einstellung statt des internen Nullwertes.
