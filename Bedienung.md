@@ -158,3 +158,9 @@ Unter den Temperaturkacheln zeigt eine breite eigene Kachel die gespeicherte
 Heizkurve und aktuelle Soll-/Istpunkte. Sie ist ohne Anmeldung sichtbar.
 Bei Aus bleibt die Vorschau anhand der Tag-/Nacht-Einstellung sichtbar; ein
 aktiver Sollwert wird dadurch nicht vorgetaeuscht. Details: [[Heizkurve]].
+
+## Anmelden erst bei Bedarf
+
+Die Anmeldefelder sind zunaechst ausgeblendet. **Anmelden** oeffnet Benutzername
+und Passwort; **Abbrechen** schliesst die Felder wieder. Werte bleiben sichtbar,
+Regelung und Betriebsart frei bedienbar. Details: [[Anmeldung-und-Netzwerk]].

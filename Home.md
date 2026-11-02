@@ -1,6 +1,6 @@
 # ESP32-Heizungssteuerung
 
-Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation ist mit dem Quellstand `4b77fc9` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
+Dieses Wiki beschreibt die bestehende Heizungssteuerung und ihre Bedienung. Die Dokumentation ist mit dem Quellstand `4281071` abgeglichen. Die geregelte Restwärmefunktion ist lokal geprüft; der vollständige Gerätetest steht aus.
 
 Die Firmware verbindet Heizungs- und Boilerregelung, Mischersteuerung, fünf Temperaturfühler, eine lokale LCD-Anzeige und eine Weboberfläche. MQTT dient zur Übertragung von Messwerten und zur Fernbedienung. Die Uhrzeit stammt aus dem Netzwerk; eine separate Hardware-RTC wird nicht benötigt.
 
@@ -75,3 +75,10 @@ Neu sind [[MQTT-Schaltereignisse]] mit Node-RED-Auswertung und eine eigene
 breite Kachel [[Heizkurve]]. Die Vorschau bei Aus ist korrigiert.
 Build und lokale Pruefungen sind erfolgreich; die neuesten Darstellungs- und
 Ereignis-Geraetetests bleiben als offen dokumentiert.
+
+## Anmeldung bei Bedarf
+
+Seit dem 2. November 2026 erscheinen Benutzername und Passwort erst nach Klick
+auf **Anmelden**. Die bisherigen Zugriffsregeln bleiben erhalten.
+Siehe [[Anmeldung-und-Netzwerk]]. Die lokale Pruefung ist erfolgreich,
+der Geraetetest der neuen Bedienfolge bleibt offen.

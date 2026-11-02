@@ -1,5 +1,28 @@
 # Anmeldung und Netzwerk
 
+## Anmeldefelder aufklappen
+
+Beim Oeffnen der Heizungswebseite sind weiterhin alle Mess- und Einstellwerte
+sichtbar. Im Anmeldebereich wird zunaechst nur die Schaltflaeche **Anmelden**
+angezeigt. Benutzername und Passwort sind ausgeblendet.
+
+1. **Anmelden** anklicken. Die beiden Eingabefelder erscheinen; der Fokus steht
+   im Benutzernamenfeld.
+2. Benutzername und Passwort eingeben und im Formular **Anmelden** anklicken.
+3. Bei erfolgreicher Anmeldung verschwinden die Felder. Die geschuetzten
+   Einstellungen werden freigegeben und **Abmelden** wird angezeigt.
+4. **Abbrechen** schliesst das Formular ohne Anmeldung, leert das Passwortfeld
+   und zeigt wieder die einzelne Anmelden-Schaltflaeche.
+5. Nach Abmeldung oder Ablauf der Sitzung sind die Felder wieder ausgeblendet.
+
+Waehrend der Eingabe bleibt das geoeffnete Formular trotz regelmaessiger
+Sitzungspruefung geoeffnet. Bei fehlerhaften Zugangsdaten bleibt es fuer eine
+Korrektur offen. Der Browser kann seine normale Passwortverwaltung verwenden;
+die Firmware liefert kein gespeichertes Passwort an die Webseite zurueck.
+
+
+Die neue Darstellung ist lokal geprueft und gebaut; der Geraetetest ist noch offen.
+
 ## Frei sichtbar und frei bedienbar
 
 Alle Messwerte, Sollwerte und Diagnosen bleiben ohne Anmeldung sichtbar. Die beiden

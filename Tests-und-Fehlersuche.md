@@ -201,3 +201,14 @@ Raum-Sollwert ist dort null. Die neue, lokal gepruefte Vorschau verwendet
 die Tag-/Nacht-Einstellung, ohne die Heizungsregelung zu aendern.
 Die eigene breite Kachel und diese Korrektur sind noch am ESP32/iPhone
 zu bestaetigen. Details: [[MQTT-Schaltereignisse]] und [[Heizkurve]].
+
+## Aufklappbares Anmeldeformular
+
+Lokal geprueft: anfangs ausgeblendete Felder, explizites Oeffnen, Abbrechen
+mit leerem Passwortfeld, erfolgreiche Anmeldung/Abmeldung, Offenbleiben waehrend
+Sitzungspruefungen sowie unveraenderte freie Schalter. JavaScript-Syntax und
+Firmware-Build erfolgreich. Die neue Bedienfolge ist am Geraet noch offen.
+
+```sh
+node tests/host/test_web_access_ui.js
+```
