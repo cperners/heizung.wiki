@@ -1,1 +1,1 @@
-ESP32-Heizungssteuerung · Quellcodebasis `4281071` · Aufklappbares Anmeldeformular lokal geprüft; Gerätetest offen
+ESP32-Heizungssteuerung · Quellcodebasis `a1d157b` · MQTT-Wiederverbindung lokal geprüft, Router-Neustart am Gerät offen
