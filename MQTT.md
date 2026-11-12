@@ -58,6 +58,9 @@ Der Status wird ungefähr alle zehn Sekunden auf **`PJDATA`** veröffentlicht, s
 | `BrennerRelais`, `HeizungsRelais`, `BoilerRelais` | Ausgangszustände als Text `"0"` oder `"1"` |
 | `MischerAufRelais`, `MischerZuRelais` | Mischer-Ausgangszustände als Text `"0"` oder `"1"` |
 | `atRegelung` | Gewählter Regelungsmodus als Zahl: 0 manuell Raum, 1 manuell Außen, 2 Automatik |
+| `kachelofenAktiv` | JSON-Wahrheitswert. `true` bedeutet aktiv, `false` inaktiv. |
+| `mischerFahrtMin`, `mischerFahrtMax` | Gespeicherte Fahrzeitgrenzen in Sekunden, einschließlich halber Sekunden |
+| `mischerPauseMin`, `mischerPauseMax` | Gespeicherte Ruhezeitgrenzen in ganzen Sekunden |
 | `betriebsart` | Bestehende Betriebsartkennung |
 | `answer` | Letzte noch nicht ausgegebene Befehlsantwort; sonst `---` |
 | `U0Uptime`, `B0Brenner`, `Uhrzeit` | Laufzeit, Brenner-Laufzeitzähler und Zeitangabe |
@@ -154,7 +157,7 @@ Die farbige Differenzanzeige Kessel minus Boiler ist eine Webanzeige und fügt k
 | `recovery.watchdogInitResult`, `recovery.watchdogAddResult`, `recovery.watchdogStatusResult` | Ergebnisse der Watchdog-Einrichtung/Registrierungsprüfung |
 | `recovery.watchdogTimeoutSeconds` | Konfigurierte Watchdogfrist, derzeit 200 Sekunden |
 
-Die Restwärmefunktion setzt die Betriebsart nicht auf Automatik: Sie bleibt Aus. Die normale Moduswahl in `atRegelung` wird ebenfalls nicht überschrieben. Die Restwärmeregelung verwendet unabhängig davon die Heizkurve. Es wurde kein neuer MQTT-Befehl für die Restwärme-Zieltemperatur ergänzt. Das Statusintervall bleibt ungefähr zehn Sekunden.
+Die Betriebsart bleibt während der Restwärmeabfuhr Aus. Die Heizkurve gilt in dieser Phase unabhängig von der Auswahl in `atRegelung`. Mit `restwaermeZieltemperatur:36.5` auf `Pset` wird der Zielwert gespeichert. Die Mischerzeiten, zulässigen Bereiche und Antworten stehen unter [[Mischer-Fahrzeiten-und-Pausen]].
 
 ## Schaltprotokoll fuer externe Analyse
 

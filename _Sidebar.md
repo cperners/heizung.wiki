@@ -8,6 +8,7 @@
 - [[MQTT]]
 - [[MQTT-Schaltereignisse]]
 - [[Heizkurve]]
+- [[Mischer-Fahrzeiten-und-Pausen]]
 - [[Sensoren-und-Fehlerverhalten]]
 - [[Installation-und-Updates]]
 - [[Architektur]]

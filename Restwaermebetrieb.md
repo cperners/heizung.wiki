@@ -28,6 +28,8 @@ Die Restwärmeprüfung gilt auch beim Start mit gespeicherter Betriebsart Aus; e
 
 Webanzeige: `AUS / RESTWAERME` und `RESTWAERME / HEIZKURVE`. MQTT: zusätzliche Felder `restwaermeAktiv` und `restwaermeZieltemperatur`; die Betriebsart bleibt Aus.
 
+Per MQTT setzt `restwaermeZieltemperatur:36.5` auf dem vorhandenen Steuer-Topic den Kessel-Zielwert in Grad Celsius. Der Bereich beträgt 30 bis 40 °C. Sende mit Retain aus. Nach dem Speichern meldet JDATA `h_restwaerme` im Feld `answer` und den gespeicherten Wert in `restwaermeZieltemperatur`. Siehe [[Mischer-Fahrzeiten-und-Pausen]] für Taktung und Rückmeldungen.
+
 ## Lokale Prüfungen
 
 `python3 tests/host/test_off_heat_recovery.py` führt tatsächliche Quellfunktionen mit simulierten Sensoren und Ausgängen aus. Geprüft werden 35-Grad-Grenze, Brennersperre, Heizkurve trotz ausgewählter Raumregelung, Vorlaufmaximum, Mischer-Fahrimpulse, Zweiminuten-Stopp, Wiedererwärmung, Betriebsartwechsel, kalter Start in Aus, Nacht-Sollwert, ungültige Heizkurve, Sensorfehler und zehnminütiger Fehlernachlauf. Der Hosttest läuft mit AddressSanitizer und UndefinedBehaviorSanitizer. Er prüft keine elektrischen Ausgänge oder Wärmeabfuhr der realen Anlage.
